@@ -1,0 +1,27 @@
+node_modules
+dist
+.env
+.env.local
+.env.*.local
+*.log
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.firebase/
+# 저작권 있는 원본 참고 이미지는 저장소에 올리지 않습니다
+references/
+# 원작 캐릭터 참고 이미지(저작권: ©nagano)는 저장소에 올리지 않음
+functions/refs/
+
+# 빌드 캐시
+*.tsbuildinfo
+
+# 원작(치이카와) 캐릭터가 그려진 이미지는 공개 저장소에 올리지 않음 — 로컬에만 보관
+public/images/hero.png
+public/images/char-*.png
+public/images/loading.png
+public/images/empty.png
+public/images/icon.png
+public/images/ui/mood-*.png
+public/favicon.png
+public/apple-touch-icon.png

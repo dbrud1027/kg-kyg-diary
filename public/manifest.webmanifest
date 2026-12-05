@@ -1,0 +1,11 @@
+{
+  "name": "나의 토벌 일기",
+  "short_name": "토벌 일기",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fff4e4",
+  "theme_color": "#fff4e4",
+  "icons": [
+    { "src": "/images/icon.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

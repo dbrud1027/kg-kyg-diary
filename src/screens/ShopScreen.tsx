@@ -17,7 +17,7 @@ import {
   type ShopState,
 } from '../lib/shop';
 import { Crayon } from '../components/Crayon';
-import { Art, type ArtName } from '../components/Art';
+import { Art, DecoSticker } from '../components/Art';
 import { C, CButton } from '../components/ui';
 import { HomeScreen } from './HomeScreen';
 
@@ -30,7 +30,7 @@ type Props = {
 };
 
 function Swatch({ item }: { item: ShopItem }) {
-  if (item.kind === 'sticker') return <Art name={item.value as ArtName} size={46} />;
+  if (item.kind === 'sticker') return <DecoSticker value={item.value} size={46} />;
   if (item.kind === 'paper') return <span className={`swatch paper-bg paper-${item.value}`} />;
   return (
     <Crayon as="span" className="swatch" fill={item.value} hatch={false} radius={10} strokeWidth={1.6} seed={item.price + item.name.length}>
@@ -164,7 +164,14 @@ export function ShopScreen({ entries, selected, shop, balance, onCheckout }: Pro
                   <span className="shop-swatch">
                     <Swatch item={item} />
                   </span>
-                  <b>{item.name}</b>
+                  {item.value.startsWith('/') && item.name.includes(' ') ? (
+                    <b className="two">
+                      {item.name.split(' ')[0]}
+                      <small>{item.name.split(' ').slice(1).join(' ')}</small>
+                    </b>
+                  ) : (
+                    <b>{item.name}</b>
+                  )}
                   {owned ? (
                     <span className="shop-tag owned">보유</span>
                   ) : (

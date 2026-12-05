@@ -89,3 +89,9 @@ export function Art({ name, size = 40, className = '', style, alt = '' }: Props)
     />
   );
 }
+
+/** 달력 스티커: 그림 이름이면 Art, '/images/…' 경로면 그 이미지(캐릭터 스티커) */
+export function DecoSticker({ value, size = 50 }: { value: string; size?: number }) {
+  if (value.startsWith('/')) return <img className="art deco-img" src={value} width={size} height={size} alt="" draggable={false} />;
+  return <Art name={value as ArtName} size={size} />;
+}

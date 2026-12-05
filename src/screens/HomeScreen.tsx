@@ -2,12 +2,11 @@ import { useMemo, useState, type CSSProperties } from 'react';
 import { MAX_PER_DAY, type DiaryEntry } from '../types';
 import { fromDateKey, toDateKey, todayKey, weekdayOf, WEEKDAY_LABELS } from '../lib/date';
 import { rankOf, won } from '../lib/rewards';
-import type { ArtName } from '../components/Art';
 import { Crayon } from '../components/Crayon';
-import { Art } from '../components/Art';
+import { Art, DecoSticker } from '../components/Art';
 import { C, CButton, RoundButton } from '../components/ui';
 
-export type Decor = { calendarColor: string; paper: string; stickers: ArtName[] };
+export type Decor = { calendarColor: string; paper: string; stickers: string[] };
 /** 첫 진입 연출: wait(로딩 화면 아래에서 숨김) → play(뿅뿅 등장) → done */
 export type Intro = 'wait' | 'play' | 'done';
 
@@ -31,9 +30,6 @@ const STICKER_SLOTS: CSSProperties[] = [
   { right: -16, top: -24, transform: 'rotate(12deg)' },
   { left: -8, bottom: -16, transform: 'rotate(8deg)' },
 ];
-
-/** 달력 위에 매달려 빼꼼 내다보는 친구들 */
-const PEEKERS = ['shiro', 'hachi', 'usa'] as const;
 
 export function HomeScreen({ entries, balance, decor, intro, selected, onSelect, onWrite, onView, onShop, preview }: Props) {
   const tk = todayKey();
@@ -104,21 +100,7 @@ export function HomeScreen({ entries, balance, decor, intro, selected, onSelect,
 
       <div className="home-main">
         <div className="cal-wrap pop" style={pop(2)}>
-          <div className="cal-hang" aria-hidden>
-            <svg className="hang-rope" viewBox="0 0 350 40" preserveAspectRatio="none">
-              <path d="M8,6 Q175,44 342,6" fill="none" stroke="#6b4226" strokeWidth="2.4" strokeLinecap="round" />
-              <circle cx="8" cy="6" r="5" fill="#f6a2b5" stroke="#6b4226" strokeWidth="1.6" />
-              <circle cx="342" cy="6" r="5" fill="#f6a2b5" stroke="#6b4226" strokeWidth="1.6" />
-            </svg>
-            {PEEKERS.map((id, i) => (
-              <span key={id} className={`hang-frame hang-${i}`}>
-                <i className="hang-pin" />
-                <Crayon as="span" className="hang-card" fill="#fffdf8" hatch={false} radius={8} strokeWidth={2} seed={60 + i}>
-                  <img src={`/images/char-${id}.png`} alt="" draggable={false} />
-                </Crayon>
-              </span>
-            ))}
-          </div>
+          <img className="cal-friends" src="/images/group-friends.png" alt="" aria-hidden draggable={false} />
           <Crayon className={`cal-card ${cells.length > 35 ? 'six' : ''}`} fill={decor.calendarColor} hatch={false} radius={22} seed={9}>
             <div className="cal-head">
               <RoundButton onClick={() => move(-1)} aria-label="이전 달">
@@ -165,7 +147,7 @@ export function HomeScreen({ entries, balance, decor, intro, selected, onSelect,
           </Crayon>
           {decor.stickers.map((s, i) => (
             <span key={s} className="cal-sticker" style={STICKER_SLOTS[i]}>
-              <Art name={s} size={50} />
+              <DecoSticker value={s} size={s.startsWith('/') ? 58 : 50} />
             </span>
           ))}
         </div>

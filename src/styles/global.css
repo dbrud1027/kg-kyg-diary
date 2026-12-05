@@ -1489,10 +1489,7 @@ details.adv .field > label {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: 50% 32%;
-  transform: scale(1.3);
-  mix-blend-mode: multiply;
+  object-fit: contain;
 }
 .reel.stopped {
   animation: reelStop 0.25s ease;
@@ -1613,6 +1610,17 @@ details.adv .field > label {
   line-height: 1;
   white-space: nowrap;
 }
+/* 캐릭터 스티커 이름: 포즈 / 캐릭터 두 줄 */
+.shop-item-card > b.two {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.shop-item-card > b.two small {
+  font-size: 11px;
+  color: var(--sub);
+}
 .shop-swatch {
   height: 46px;
   display: grid;
@@ -1620,6 +1628,11 @@ details.adv .field > label {
 }
 .shop-swatch .art {
   mix-blend-mode: multiply;
+}
+.shop-swatch .deco-img,
+.cal-sticker .deco-img {
+  mix-blend-mode: normal;
+  object-fit: contain;
 }
 .swatch {
   display: block;
@@ -1686,73 +1699,26 @@ details.adv .field > label {
   position: relative;
   z-index: 2;
 }
-.cal-hang {
+/* 달력 위로 빼꼼 내다보는 세 친구 (아랫부분은 달력 뒤로 숨는다) */
+.cal-friends {
   position: absolute;
-  z-index: 3;
-  left: 0;
-  right: 0;
-  top: -96px;
-  height: 100px;
-  pointer-events: none;
-}
-.hang-rope {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 100%;
-  height: 40px;
-  overflow: visible;
-}
-.hang-frame {
-  position: absolute;
-  top: 14px;
-  width: 74px;
-  transform-origin: 50% 0;
-}
-.hang-0 {
-  left: calc(25% - 37px);
-  top: 15px;
-  transform: rotate(-5deg);
-}
-.hang-1 {
-  left: calc(50% - 37px);
-  top: 22px;
-  transform: rotate(2deg);
-}
-.hang-2 {
-  left: calc(75% - 37px);
-  top: 15px;
-  transform: rotate(6deg);
-}
-.hang-pin {
-  position: absolute;
-  z-index: 2;
+  z-index: 1;
   left: 50%;
-  top: -5px;
-  width: 12px;
-  height: 18px;
-  margin-left: -6px;
-  border-radius: 4px;
-  background: #fde49b;
-  box-shadow: inset 0 0 0 1.6px #6b4226;
-}
-.hang-card {
-  display: block !important;
-  padding: 5px;
-}
-.hang-card img {
-  display: block;
-  width: 64px;
-  height: 64px;
-  object-fit: cover;
-  object-position: 50% 30%;
-  border-radius: 5px;
+  top: -114px;
+  width: 290px;
+  height: auto;
+  margin-left: -145px;
+  /* 달력 테두리 밑으로 들어가는 아랫부분은 잘라서 안쪽에 비치지 않게 */
+  clip-path: inset(0 0 15px 0);
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(0 2px 1px rgba(70, 45, 20, 0.12));
 }
 /* 로딩이 걷히면 위에서 툭 내려온다 */
-.intro-wait .cal-hang {
+.intro-wait .cal-friends {
   opacity: 0;
 }
-.intro-play .cal-hang {
+.intro-play .cal-friends {
   animation: hangDrop 0.55s 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) both;
 }
 @keyframes hangDrop {

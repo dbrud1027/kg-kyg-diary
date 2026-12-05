@@ -65,7 +65,7 @@ function Paths({ list }: { list: P[] }) {
 function Face({ id }: { id: CharacterId }) {
   return (
     <span className="reel-face">
-      <img src={`/images/char-${id}.png`} alt="" draggable={false} />
+      <img src={`/images/face-${id}.png`} alt="" draggable={false} />
     </span>
   );
 }

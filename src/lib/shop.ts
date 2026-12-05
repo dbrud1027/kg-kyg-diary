@@ -1,4 +1,3 @@
-import type { ArtName } from '../components/Art';
 import type { DiaryEntry } from '../types';
 import { totalWage } from './rewards';
 
@@ -13,7 +12,7 @@ export interface ShopItem {
   kind: ShopKind;
   name: string;
   price: number;
-  /** calendar: 달력 색, paper: 배경 클래스, sticker: 그림 이름 */
+  /** calendar: 달력 색, paper: 배경 클래스, sticker: 그림 이름 또는 이미지 경로 */
   value: string;
 }
 
@@ -47,6 +46,15 @@ export const SHOP_ITEMS: ShopItem[] = [
   { id: 'st-umbrella', kind: 'sticker', name: '우산', price: 700, value: 'st-umbrella' },
   { id: 'st-rainbow', kind: 'sticker', name: '무지개', price: 900, value: 'weather-rainbow' },
   { id: 'st-sunny', kind: 'sticker', name: '해님', price: 900, value: 'weather-sunny' },
+  { id: 'st-shiro-1', kind: 'sticker', name: '신난 치이카와', price: 1500, value: '/images/stickers/shiro-1.png' },
+  { id: 'st-shiro-2', kind: 'sticker', name: '안녕 치이카와', price: 1500, value: '/images/stickers/shiro-2.png' },
+  { id: 'st-shiro-3', kind: 'sticker', name: '울먹 치이카와', price: 1500, value: '/images/stickers/shiro-3.png' },
+  { id: 'st-hachi-1', kind: 'sticker', name: '뒤뚱 하치와레', price: 1500, value: '/images/stickers/hachi-1.png' },
+  { id: 'st-hachi-2', kind: 'sticker', name: '야아 하치와레', price: 1500, value: '/images/stickers/hachi-2.png' },
+  { id: 'st-hachi-3', kind: 'sticker', name: '반짝 하치와레', price: 1500, value: '/images/stickers/hachi-3.png' },
+  { id: 'st-usa-1', kind: 'sticker', name: '총총 우사기', price: 1500, value: '/images/stickers/usa-1.png' },
+  { id: 'st-usa-2', kind: 'sticker', name: '꿀벌 우사기', price: 1500, value: '/images/stickers/usa-2.png' },
+  { id: 'st-usa-3', kind: 'sticker', name: '엎드린 우사기', price: 1500, value: '/images/stickers/usa-3.png' },
 ];
 
 /** 달력에 동시에 붙일 수 있는 스티커 수 */
@@ -101,7 +109,7 @@ export function decorOf(s: Preview) {
   return {
     calendarColor: itemOf(s.calendar)?.value ?? '#fffaf0',
     paper: itemOf(s.paper)?.value ?? 'plain',
-    stickers: s.stickers.map((id) => itemOf(id)?.value).filter(Boolean) as ArtName[],
+    stickers: s.stickers.map((id) => itemOf(id)?.value).filter(Boolean) as string[],
   };
 }
 

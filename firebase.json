@@ -1,6 +1,5 @@
 {
   "hosting": {
-    "site": "kg-kyg-labor-diary",
     "public": "dist",
     "predeploy": ["npm run build"],
     "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],

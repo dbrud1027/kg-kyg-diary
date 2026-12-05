@@ -50,7 +50,7 @@ npm run dev        # http://localhost:5173
 
 - 브라우저는 `/api/analyze`, `/api/image` 만 호출하고, 키는 서버(`functions/diaryApi.js`)에서만 씁니다.
   - 로컬: Vite 개발 서버 미들웨어가 `.env.local` 의 키 사용
-  - 배포: Firebase Functions `api` 가 Secret Manager 의 `OPENAI_API_KEY` 사용 (아이돌 메이커와 같은 비밀값)
+  - 배포: Firebase Functions `api` 가 Secret Manager 의 `OPENAI_API_KEY` 사용 (kg-kyg-labor-diary 프로젝트)
 - 모델·크기·글자 수는 서버가 고정하고, 그림 요청은 IP당 시간당 `RATE_LIMIT_PER_HOUR`(기본 30)회로 제한해 키가 남용되지 않게 합니다.
 - 모델: 글 `gpt-5.6-terra`, 그림 `gpt-image-2.6-sunburst`. 계정에서 쓸 수 없으면 서버가 다음 후보 모델로 자동 전환합니다. (`.env.local` 에서 바꿀 수 있음)
 
@@ -58,8 +58,8 @@ npm run dev        # http://localhost:5173
 
 ```bash
 npm i -g firebase-tools && firebase login
-firebase hosting:sites:create kg-kyg-labor-diary   # 처음 한 번 (아이돌 메이커 사이트를 덮어쓰지 않도록 별도 사이트)
-firebase functions:secrets:set OPENAI_API_KEY      # 이미 있으면 생략
+# 프로젝트: kg-kyg-labor-diary (기본 사이트 https://kg-kyg-labor-diary.web.app) — Blaze 요금제 필요
+firebase functions:secrets:set OPENAI_API_KEY
 firebase deploy --only hosting,functions
 ```
 

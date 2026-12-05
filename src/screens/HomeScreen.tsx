@@ -1,4 +1,4 @@
-import { useMemo, useState, type CSSProperties } from 'react';
+import { useMemo, useState, type CSSProperties, type MouseEvent } from 'react';
 import { MAX_PER_DAY, type DiaryEntry } from '../types';
 import { fromDateKey, toDateKey, todayKey, weekdayOf, WEEKDAY_LABELS } from '../lib/date';
 import { rankOf, won } from '../lib/rewards';
@@ -64,6 +64,13 @@ export function HomeScreen({ entries, balance, decor, intro, selected, onSelect,
   const count = byDay.get(selected)?.length ?? 0;
   const full = count >= MAX_PER_DAY;
   const tipText = r.next ? `${r.next.name}까지 ${r.toNext}점 남았어요` : '최고 등급이에요!';
+  /** 붙인 스티커를 누르면 또잉~ (연달아 눌러도 처음부터 다시) */
+  const boing = (e: MouseEvent<HTMLElement>) => {
+    const el = e.currentTarget;
+    el.classList.remove('boing');
+    void el.offsetWidth;
+    el.classList.add('boing');
+  };
   /** 등장 순서 (CSS 지연 시간) */
   const pop = (i: number) => ({ '--pop': i } as CSSProperties);
 
@@ -148,7 +155,9 @@ export function HomeScreen({ entries, balance, decor, intro, selected, onSelect,
           </Crayon>
           {decor.stickers.map((s, i) => (
             <span key={s} className="cal-sticker" style={STICKER_SLOTS[i]}>
-              <DecoSticker value={s} size={s.startsWith('/') ? 58 : 50} />
+              <span className="sticker-boing" onClick={boing} aria-hidden>
+                <DecoSticker value={s} size={s.startsWith('/') ? 58 : 50} />
+              </span>
             </span>
           ))}
         </div>

@@ -1343,6 +1343,40 @@ details.adv .field > label {
   pointer-events: none;
   filter: drop-shadow(1px 2px 1px rgba(70, 45, 20, 0.18));
 }
+/* 붙인 스티커: 누르면 또잉 */
+.sticker-boing {
+  display: inline-block;
+  pointer-events: auto;
+  cursor: pointer;
+  transform-origin: 50% 90%;
+  -webkit-tap-highlight-color: transparent;
+}
+.sticker-boing.boing {
+  animation: stickerBoing 0.65s cubic-bezier(0.3, 0.7, 0.4, 1) both;
+}
+@keyframes stickerBoing {
+  0% {
+    transform: none;
+  }
+  14% {
+    transform: scale(1.22, 0.78);
+  }
+  32% {
+    transform: translateY(-12px) scale(0.84, 1.18) rotate(-6deg);
+  }
+  50% {
+    transform: translateY(0) scale(1.12, 0.9) rotate(4deg);
+  }
+  66% {
+    transform: scale(0.95, 1.05) rotate(-2deg);
+  }
+  82% {
+    transform: scale(1.02, 0.98);
+  }
+  100% {
+    transform: none;
+  }
+}
 .home-actions {
   grid-template-columns: 1.7fr 1fr;
   margin-top: 0;

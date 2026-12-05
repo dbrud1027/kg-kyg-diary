@@ -28,3 +28,5 @@ public/apple-touch-icon.png
 public/images/group-*.png
 public/images/face-*.png
 public/images/stickers/
+# 받은 BGM 음원(저작권 있음)은 공개 저장소에 올리지 않음 — 로컬에만 보관
+public/audio/

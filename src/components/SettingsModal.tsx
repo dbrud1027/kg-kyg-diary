@@ -71,6 +71,18 @@ export function SettingsModal({ settings, storageKind, onSave, onClose, onClearD
           />
         </div>
 
+        <div className="field">
+          <label>배경음악</label>
+          <Seg
+            value={draft.bgm ? 'on' : 'off'}
+            options={[
+              { v: 'on', label: '켜기' },
+              { v: 'off', label: '끄기' },
+            ]}
+            onPick={(v) => set('bgm', v === 'on')}
+          />
+        </div>
+
         <CButton color={C.pink} className="block" type="button" onClick={() => onSave(draft)}>
           저장
         </CButton>

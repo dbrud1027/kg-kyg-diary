@@ -55,4 +55,6 @@ export interface AppSettings {
   imageQuality: 'low' | 'medium' | 'high' | 'auto';
   /** 버튼·스티커 효과음 */
   sound: boolean;
+  /** 배경음악 */
+  bgm: boolean;
 }

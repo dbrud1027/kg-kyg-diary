@@ -18,7 +18,7 @@ export function CollectionScreen({ entries }: { entries: DiaryEntry[] }) {
 
   return (
     <div className="screen dex">
-      <h1 className="page-title">노동 도감</h1>
+      <h1 className="page-title">내 정보</h1>
 
       <Crayon className="rank-card" fill={C.yellow} radius={24} seed={31}>
         <Art name="medal" size={60} />

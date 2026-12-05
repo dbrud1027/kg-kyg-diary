@@ -21,16 +21,21 @@ type Props = {
   onWrite: () => void;
   onView: () => void;
   onShop: () => void;
+  /** 상점 미리보기용: 달력만 보여 주고 누를 수 없게 */
+  preview?: boolean;
 };
 
 /** 상점 스티커를 붙이는 자리 (달력 카드 모서리) */
 const STICKER_SLOTS: CSSProperties[] = [
-  { left: -12, top: -18, transform: 'rotate(-14deg)' },
-  { right: 60, top: -26, transform: 'rotate(12deg)' },
+  { left: -16, top: -24, transform: 'rotate(-14deg)' },
+  { right: -16, top: -24, transform: 'rotate(12deg)' },
   { left: -8, bottom: -16, transform: 'rotate(8deg)' },
 ];
 
-export function HomeScreen({ entries, balance, decor, intro, selected, onSelect, onWrite, onView, onShop }: Props) {
+/** 달력 위에 매달려 빼꼼 내다보는 친구들 */
+const PEEKERS = ['shiro', 'hachi', 'usa'] as const;
+
+export function HomeScreen({ entries, balance, decor, intro, selected, onSelect, onWrite, onView, onShop, preview }: Props) {
   const tk = todayKey();
   const sel = fromDateKey(selected);
   const [ym, setYm] = useState({ y: sel.getFullYear(), m: sel.getMonth() });
@@ -66,7 +71,7 @@ export function HomeScreen({ entries, balance, decor, intro, selected, onSelect,
   const pop = (i: number) => ({ '--pop': i } as CSSProperties);
 
   return (
-    <div className={`screen home paper-bg paper-${decor.paper} intro-${intro}`}>
+    <div className={`screen home paper-bg paper-${decor.paper} intro-${intro} ${preview ? 'preview' : ''}`} inert={preview || undefined}>
       <div className="home-top">
         <span
           className={`rank-wrap ${tip ? 'show' : ''}`}
@@ -99,6 +104,21 @@ export function HomeScreen({ entries, balance, decor, intro, selected, onSelect,
 
       <div className="home-main">
         <div className="cal-wrap pop" style={pop(2)}>
+          <div className="cal-hang" aria-hidden>
+            <svg className="hang-rope" viewBox="0 0 350 40" preserveAspectRatio="none">
+              <path d="M8,6 Q175,44 342,6" fill="none" stroke="#6b4226" strokeWidth="2.4" strokeLinecap="round" />
+              <circle cx="8" cy="6" r="5" fill="#f6a2b5" stroke="#6b4226" strokeWidth="1.6" />
+              <circle cx="342" cy="6" r="5" fill="#f6a2b5" stroke="#6b4226" strokeWidth="1.6" />
+            </svg>
+            {PEEKERS.map((id, i) => (
+              <span key={id} className={`hang-frame hang-${i}`}>
+                <i className="hang-pin" />
+                <Crayon as="span" className="hang-card" fill="#fffdf8" hatch={false} radius={8} strokeWidth={2} seed={60 + i}>
+                  <img src={`/images/char-${id}.png`} alt="" draggable={false} />
+                </Crayon>
+              </span>
+            ))}
+          </div>
           <Crayon className="cal-card" fill={decor.calendarColor} hatch={false} radius={22} seed={9}>
             <div className="cal-head">
               <RoundButton onClick={() => move(-1)} aria-label="이전 달">

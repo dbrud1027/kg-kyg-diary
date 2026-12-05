@@ -14,7 +14,7 @@ import { Crayon, CrayonDefs } from './components/Crayon';
 import { RoundButton } from './components/ui';
 import { HomeScreen, type Intro } from './screens/HomeScreen';
 import { ShopScreen } from './screens/ShopScreen';
-import { balanceOf, buy, decorOf, equip, loadShop, saveShop, type ShopItem, type ShopState } from './lib/shop';
+import { balanceOf, checkout, decorOf, loadShop, saveShop, unownedIn, type Preview, type ShopState } from './lib/shop';
 import { WriteScreen } from './screens/WriteScreen';
 import { GeneratingScreen } from './screens/GeneratingScreen';
 import { SplashScreen } from './screens/SplashScreen';
@@ -197,16 +197,16 @@ export default function App() {
     setShop(next);
     saveShop(next);
   };
-  const buyItem = (item: ShopItem) => {
-    if (balance < item.price) {
+  const checkoutShop = (p: Preview) => {
+    const items = unownedIn(shop, p);
+    const cost = items.reduce((n, i) => n + i.price, 0);
+    if (cost > balance) {
       toast('코인이 부족해요');
       return;
     }
-    if (!window.confirm(`'${item.name}'을(를) ${item.price.toLocaleString('ko-KR')}코인에 살까요?`)) return;
-    updateShop(buy(shop, item));
-    toast(`${item.name} 구매! 달력에 적용했어요`);
+    updateShop(checkout(shop, p));
+    toast(items.length ? `${items.map((i) => i.name).join(', ')} 구매 완료!` : '달력에 적용했어요');
   };
-  const equipItem = (item: ShopItem) => updateShop(equip(shop, item));
 
   /* ---------- 렌더 ---------- */
   const resultBackdrop =
@@ -273,7 +273,7 @@ export default function App() {
             intro={intro}
           />
         )}
-        {tab === 'shop' && <ShopScreen shop={shop} balance={balance} onBuy={buyItem} onEquip={equipItem} />}
+        {tab === 'shop' && <ShopScreen entries={entries} selected={selected} shop={shop} balance={balance} onCheckout={checkoutShop} />}
         {tab === 'collection' && <CollectionScreen entries={entries} />}
       </>
     );

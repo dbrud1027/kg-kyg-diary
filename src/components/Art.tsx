@@ -20,6 +20,7 @@ export type ArtName =
   | 'nav-home'
   | 'nav-calendar'
   | 'nav-book'
+  | 'nav-me'
   | 'share'
   | 'crayon'
   | 'eraser'

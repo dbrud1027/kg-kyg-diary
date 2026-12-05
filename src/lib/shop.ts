@@ -97,10 +97,44 @@ export const buy = (s: ShopState, item: ShopItem): ShopState =>
   equip({ ...s, spent: s.spent + item.price, owned: [...s.owned, item.id] }, item);
 
 /** 메인 화면에 적용할 꾸미기 값 */
-export function decorOf(s: ShopState) {
+export function decorOf(s: Preview) {
   return {
     calendarColor: itemOf(s.calendar)?.value ?? '#fffaf0',
     paper: itemOf(s.paper)?.value ?? 'plain',
     stickers: s.stickers.map((id) => itemOf(id)?.value).filter(Boolean) as ArtName[],
+  };
+}
+
+/** 상점 미리보기 — 아직 사지 않은 꾸미기를 달력에 먼저 입혀 본다 */
+export type Preview = Pick<ShopState, 'calendar' | 'paper' | 'stickers'>;
+
+export const previewOf = (s: ShopState): Preview => ({ calendar: s.calendar, paper: s.paper, stickers: [...s.stickers] });
+
+/** 미리보기에서 눌러 보기 (스티커는 켜기/끄기) */
+export function tryOn(p: Preview, item: ShopItem): Preview {
+  if (item.kind === 'calendar') return { ...p, calendar: item.id };
+  if (item.kind === 'paper') return { ...p, paper: item.id };
+  if (p.stickers.includes(item.id)) return { ...p, stickers: p.stickers.filter((x) => x !== item.id) };
+  return { ...p, stickers: [...p.stickers, item.id].slice(-MAX_STICKERS) };
+}
+
+export const isOn = (p: Preview, item: ShopItem) =>
+  item.kind === 'calendar' ? p.calendar === item.id : item.kind === 'paper' ? p.paper === item.id : p.stickers.includes(item.id);
+
+/** 미리보기에 입힌 것 중 아직 안 산 것 */
+export const unownedIn = (s: ShopState, p: Preview) =>
+  [p.calendar, p.paper, ...p.stickers].filter((id) => !s.owned.includes(id)).map((id) => itemOf(id)!).filter(Boolean);
+
+export const samePreview = (s: ShopState, p: Preview) =>
+  s.calendar === p.calendar && s.paper === p.paper && s.stickers.join() === p.stickers.join();
+
+/** 미리보기 그대로 사고 적용한다 */
+export function checkout(s: ShopState, p: Preview): ShopState {
+  const items = unownedIn(s, p);
+  return {
+    ...s,
+    spent: s.spent + items.reduce((n, i) => n + i.price, 0),
+    owned: [...s.owned, ...items.map((i) => i.id)],
+    ...p,
   };
 }

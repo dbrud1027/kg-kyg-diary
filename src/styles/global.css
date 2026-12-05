@@ -1397,59 +1397,92 @@ details.adv .field > label {
   background-size: 44px 44px;
 }
 
-/* ---------- 슬롯 머신 ---------- */
+/* ---------- 슬롯 머신 (장난감 슬롯) ---------- */
 .slot {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 14px;
-  margin-top: 6px;
+  gap: 10px;
+  margin-top: 2px;
 }
-.slot-box {
-  width: 100%;
-  padding: 16px 16px 20px;
+.slot-machine {
+  position: relative;
+  width: 340px;
+  height: 400px;
+  flex: none;
 }
-.slot-box.win {
+.slot-machine.win {
   animation: wobble 0.5s ease;
 }
-.slot-lights {
-  display: flex;
-  justify-content: space-between;
-  padding: 0 10px 12px;
+.slot-art {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
 }
-.slot-lights i {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: #fff6c8;
-  box-shadow: 0 0 0 2px rgba(75, 51, 38, 0.5);
-  animation: blink 0.84s steps(1) infinite;
+.slot-sign {
+  font-family: var(--f-display);
+  font-size: 27px;
+  fill: var(--ink);
 }
-@keyframes blink {
+.slot-machine.win .slot-sign {
+  fill: var(--pink-deep);
+}
+.slot-coin-label {
+  font-family: var(--f-num);
+  font-size: 9px;
+  letter-spacing: 1px;
+  fill: #6b4226;
+}
+.bulb {
+  fill: #fff6c8;
+  stroke: #6b4226;
+  stroke-width: 1.4;
+}
+.spinning .bulb,
+.win .bulb {
+  animation: bulb 0.42s steps(1) infinite;
+}
+@keyframes bulb {
   50% {
-    background: #f3cf6e;
+    fill: #f6a2b5;
   }
 }
-.slot-window {
-  display: grid !important;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  padding: 10px;
+.slot-btn path[fill='#8b5a3c'] {
+  transition: fill 0.15s;
+}
+.slot-btn.lit path[fill='#8b5a3c'] {
+  fill: #f08aa3;
+}
+.slot-lever {
+  transform-box: view-box;
+  transition: transform 0.18s cubic-bezier(0.3, 0.8, 0.4, 1);
+}
+.slot-lever.pulled {
+  transform: scaleY(-0.78);
+  transition-duration: 0.14s;
+}
+.slot-lever-hit {
+  position: absolute;
+  left: 284px;
+  top: 52px;
+  width: 52px;
+  height: 186px;
+  border-radius: 26px;
+  cursor: grab;
 }
 .reel {
-  position: relative;
-  height: 92px;
+  position: absolute;
   overflow: hidden;
-  border-radius: 12px;
-  background: #fff;
-  box-shadow: inset 0 8px 10px -8px rgba(75, 51, 38, 0.35), inset 0 -8px 10px -8px rgba(75, 51, 38, 0.35);
+  border-radius: 9px;
+  background: #fffdf6;
+  box-shadow: inset 0 9px 9px -8px rgba(75, 51, 38, 0.4), inset 0 -9px 9px -8px rgba(75, 51, 38, 0.4);
 }
 .reel-strip {
   will-change: transform;
 }
 .reel-face {
   display: block;
-  height: 92px;
+  height: 86px;
   overflow: hidden;
 }
 .reel-face img {
@@ -1457,8 +1490,8 @@ details.adv .field > label {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 30%;
-  transform: scale(1.18);
+  object-position: 50% 32%;
+  transform: scale(1.3);
   mix-blend-mode: multiply;
 }
 .reel.stopped {
@@ -1494,49 +1527,94 @@ details.adv .field > label {
   font-size: 25px;
 }
 
-/* ---------- 상점 ---------- */
-.shop-head {
+/* ---------- 상점 (달력 미리보기 + 아래 판매 시트) ---------- */
+.shop-wrap {
+  position: relative;
+  height: 100%;
+}
+.shop-wrap .screen.home {
+  height: 100%;
+  animation: none;
+}
+.home.preview .sel-info,
+.home.preview .home-actions {
+  visibility: hidden;
+}
+.shop-sheet {
+  position: absolute !important;
+  left: 12px;
+  right: 12px;
+  bottom: calc(var(--nav-h) + 22px + var(--safe-b));
+  z-index: 30;
+  display: flex !important;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 0 10px;
+  box-shadow: 0 -6px 18px -10px rgba(75, 51, 38, 0.35);
+  animation: sheetUp 0.32s cubic-bezier(0.3, 1.3, 0.5, 1) both;
+}
+@keyframes sheetUp {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+}
+.shop-sheet-head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-}
-.shop-head .page-title {
-  margin: 0;
-}
-.shop-desc {
-  margin: 4px 0 12px;
-  font-size: 13px;
-  color: var(--sub);
+  gap: 8px;
+  padding: 0 12px;
 }
 .shop-tabs {
   display: flex;
-  gap: 8px;
-  margin-bottom: 14px;
+  gap: 6px;
 }
 .shop-tabs .chip {
   font-size: 15px;
+  padding: 4px 12px;
 }
-.shop-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-  animation: fadeUp 0.25s ease both;
+.shop-hint {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--sub);
+}
+.shop-row {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 4px 12px 4px;
+  scrollbar-width: none;
+  animation: fadeUp 0.22s ease both;
+}
+.shop-row::-webkit-scrollbar {
+  display: none;
 }
 .shop-item {
+  flex: none;
+  width: 80px;
+}
+.shop-item-card {
   display: flex !important;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  padding: 10px 6px 10px;
+  gap: 3px;
+  padding: 7px 4px 7px;
 }
-.shop-item > b {
+.shop-item.on .shop-item-card {
+  transform: translateY(-2px);
+}
+.shop-item:active .shop-item-card {
+  transform: scale(0.95);
+}
+.shop-item-card > b {
   font-family: var(--f-display);
   font-weight: 400;
-  font-size: 17px;
+  font-size: 15px;
   line-height: 1;
+  white-space: nowrap;
 }
 .shop-swatch {
-  height: 58px;
+  height: 46px;
   display: grid;
   place-items: center;
 }
@@ -1545,9 +1623,9 @@ details.adv .field > label {
 }
 .swatch {
   display: block;
-  width: 64px;
-  height: 52px;
-  border-radius: 12px;
+  width: 52px;
+  height: 40px;
+  border-radius: 10px;
 }
 .swatch.paper-bg {
   background-color: var(--paper);
@@ -1557,46 +1635,139 @@ details.adv .field > label {
   display: block;
   height: 100%;
   background-image: radial-gradient(rgba(75, 51, 38, 0.35) 1.4px, transparent 1.6px);
-  background-size: 10px 10px;
-  background-position: 3px 12px;
-  border-radius: 12px;
+  background-size: 9px 9px;
+  background-position: 3px 10px;
+  border-radius: 10px;
 }
-.shop-btn {
+.shop-tag {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 3px;
-  min-width: 74px;
-  height: 30px;
-  padding: 0 10px;
-  border-radius: 999px;
-  background: #fff;
-  box-shadow: inset 0 0 0 1.6px var(--ink);
+  gap: 2px;
   font-family: var(--f-num);
-  font-size: 14px;
+  font-size: 12.5px;
   color: var(--ink);
 }
-.shop-btn.buy {
-  background: var(--yellow);
+.shop-tag.owned {
+  color: var(--sub);
 }
-.shop-btn.on {
-  background: var(--pink);
+.shop-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
 }
-.shop-btn:disabled {
-  opacity: 0.45;
+.shop-reset {
+  flex: none;
+  font-family: var(--f-display);
+  font-size: 16px;
+  color: var(--sub);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
-.shop-btn.on:disabled {
-  opacity: 1;
+.shop-reset:disabled {
+  opacity: 0.4;
 }
-.shop-btn:active:not(:disabled) {
-  transform: scale(0.94);
+.shop-bar > span,
+.shop-buy {
+  flex: 1;
 }
+.shop-buy {
+  width: 100%;
+  min-height: 50px;
+  font-size: 20px;
+  gap: 4px;
+}
+
+/* ---------- 달력 위 줄에 매달린 친구들 액자 ---------- */
+.home .cal-wrap {
+  margin-top: 92px;
+}
+.home .cal-card {
+  position: relative;
+  z-index: 2;
+}
+.cal-hang {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  right: 0;
+  top: -96px;
+  height: 100px;
+  pointer-events: none;
+}
+.hang-rope {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 40px;
+  overflow: visible;
+}
+.hang-frame {
+  position: absolute;
+  top: 14px;
+  width: 74px;
+  transform-origin: 50% 0;
+}
+.hang-0 {
+  left: calc(25% - 37px);
+  top: 15px;
+  transform: rotate(-5deg);
+}
+.hang-1 {
+  left: calc(50% - 37px);
+  top: 22px;
+  transform: rotate(2deg);
+}
+.hang-2 {
+  left: calc(75% - 37px);
+  top: 15px;
+  transform: rotate(6deg);
+}
+.hang-pin {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: -5px;
+  width: 12px;
+  height: 18px;
+  margin-left: -6px;
+  border-radius: 4px;
+  background: #fde49b;
+  box-shadow: inset 0 0 0 1.6px #6b4226;
+}
+.hang-card {
+  display: block !important;
+  padding: 5px;
+}
+.hang-card img {
+  display: block;
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  object-position: 50% 30%;
+  border-radius: 5px;
+}
+/* 로딩이 걷히면 위에서 툭 내려온다 */
+.intro-wait .cal-hang {
+  opacity: 0;
+}
+.intro-play .cal-hang {
+  animation: hangDrop 0.55s 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+@keyframes hangDrop {
+  from {
+    opacity: 0;
+    transform: translateY(-30px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* 버튼 글자 한 줄 유지 */
 .home-actions .cta {
   white-space: nowrap;
   font-size: 21px;
-  padding-left: 10px;
-  padding-right: 10px;
-}
-.home .cal-grid {
-  grid-auto-rows: 47px;
 }

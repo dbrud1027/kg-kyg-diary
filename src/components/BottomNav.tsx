@@ -7,7 +7,7 @@ export type Tab = 'home' | 'shop' | 'collection';
 const ITEMS: { key: Tab | 'settings'; label: string; art: ArtName }[] = [
   { key: 'home', label: '일기', art: 'nav-calendar' },
   { key: 'shop', label: '상점', art: 'coin' },
-  { key: 'collection', label: '도감', art: 'nav-book' },
+  { key: 'collection', label: '내 정보', art: 'nav-me' },
   { key: 'settings', label: '설정', art: 'gear' },
 ];
 

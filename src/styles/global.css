@@ -1249,3 +1249,354 @@ details.adv .field > label {
   height: 54px;
   transform: translate(-50%, -50%);
 }
+
+/* ==========================================================
+   v3 — 메인 레이아웃 / 등장 연출 / 슬롯 / 상점
+   ========================================================== */
+.bnav {
+  grid-template-columns: repeat(4, 1fr);
+}
+.bnav button {
+  font-size: 15px;
+}
+
+/* 메인: 등급(왼쪽) · 코인(오른쪽) */
+.home-top {
+  position: relative;
+  z-index: 20;
+}
+.coin-chip {
+  margin-left: auto;
+}
+.rank-wrap {
+  position: relative;
+  display: inline-flex;
+}
+.rank-tip {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 30;
+  width: max-content;
+  max-width: 220px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: #4b3326;
+  color: #fffaf0;
+  font-size: 13px;
+  line-height: 1.35;
+  opacity: 0;
+  transform: translateY(-4px);
+  pointer-events: none;
+  transition: opacity 0.15s, transform 0.15s;
+}
+.rank-tip::before {
+  content: '';
+  position: absolute;
+  top: -6px;
+  left: 20px;
+  border: 6px solid transparent;
+  border-top: 0;
+  border-bottom-color: #4b3326;
+}
+.rank-tip b {
+  display: block;
+  font-family: var(--f-display);
+  font-weight: 400;
+  font-size: 16px;
+}
+.rank-wrap.show .rank-tip {
+  opacity: 1;
+  transform: none;
+}
+
+/* 달력 + 정보 + 버튼을 남는 공간 가운데에 */
+.home-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  min-height: 0;
+}
+.cal-wrap {
+  position: relative;
+}
+.home .cal-card {
+  flex: none;
+  display: block !important;
+}
+.home .cal-grid {
+  flex: none;
+  grid-template-rows: auto;
+  grid-auto-rows: 50px;
+  row-gap: 2px;
+}
+.home .sel-ring {
+  width: 42px;
+  height: 48px;
+}
+.cal-sticker {
+  position: absolute;
+  z-index: 5;
+  line-height: 0;
+  pointer-events: none;
+  filter: drop-shadow(1px 2px 1px rgba(70, 45, 20, 0.18));
+}
+.home-actions {
+  grid-template-columns: 1.7fr 1fr;
+  margin-top: 0;
+}
+.home-actions > span {
+  display: block;
+}
+.home-actions .cta {
+  width: 100%;
+}
+
+/* 로딩 화면이 걷히면 뿅뿅 등장 */
+.intro-wait .pop,
+.intro-wait .day-pop {
+  opacity: 0;
+}
+.intro-play .pop {
+  animation: boing 0.5s calc(0.05s + var(--pop, 0) * 0.09s) cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+.intro-play .day-pop {
+  animation: boing 0.4s calc(0.3s + var(--d, 0) * 0.014s) cubic-bezier(0.3, 1.7, 0.5, 1) both;
+}
+@keyframes boing {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* 배경 종이 (상점) */
+.paper-grid {
+  background-image: linear-gradient(rgba(214, 180, 140, 0.28) 1px, transparent 1px), linear-gradient(90deg, rgba(214, 180, 140, 0.28) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+.paper-dots {
+  background-image: radial-gradient(rgba(238, 143, 166, 0.35) 2.4px, transparent 2.6px);
+  background-size: 22px 22px;
+}
+.paper-stripe {
+  background-image: repeating-linear-gradient(90deg, rgba(156, 195, 230, 0.22) 0 14px, transparent 14px 28px);
+}
+.paper-gingham {
+  background-image: linear-gradient(90deg, rgba(243, 207, 110, 0.25) 50%, transparent 50%), linear-gradient(rgba(243, 207, 110, 0.25) 50%, transparent 50%);
+  background-size: 24px 24px;
+}
+.paper-hearts {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cpath d='M22 31s-9-5.6-9-11.2A4.8 4.8 0 0 1 22 17a4.8 4.8 0 0 1 9 2.8C31 25.4 22 31 22 31z' fill='%23f6b3c3' fill-opacity='0.45'/%3E%3C/svg%3E");
+  background-size: 44px 44px;
+}
+
+/* ---------- 슬롯 머신 ---------- */
+.slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin-top: 6px;
+}
+.slot-box {
+  width: 100%;
+  padding: 16px 16px 20px;
+}
+.slot-box.win {
+  animation: wobble 0.5s ease;
+}
+.slot-lights {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 10px 12px;
+}
+.slot-lights i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #fff6c8;
+  box-shadow: 0 0 0 2px rgba(75, 51, 38, 0.5);
+  animation: blink 0.84s steps(1) infinite;
+}
+@keyframes blink {
+  50% {
+    background: #f3cf6e;
+  }
+}
+.slot-window {
+  display: grid !important;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 10px;
+}
+.reel {
+  position: relative;
+  height: 92px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: inset 0 8px 10px -8px rgba(75, 51, 38, 0.35), inset 0 -8px 10px -8px rgba(75, 51, 38, 0.35);
+}
+.reel-strip {
+  will-change: transform;
+}
+.reel-face {
+  display: block;
+  height: 92px;
+  overflow: hidden;
+}
+.reel-face img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+  transform: scale(1.18);
+  mix-blend-mode: multiply;
+}
+.reel.stopped {
+  animation: reelStop 0.25s ease;
+}
+@keyframes reelStop {
+  40% {
+    transform: translateY(4px);
+  }
+}
+.slot-result {
+  min-height: 28px;
+  margin: 0;
+  font-family: var(--f-display);
+  font-size: 22px;
+  color: var(--sub);
+  text-align: center;
+}
+.slot-result.show {
+  color: var(--ink);
+  animation: boing 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+.slot-result b {
+  font-weight: 400;
+  color: var(--pink-deep);
+}
+.slot-actions {
+  width: 100%;
+}
+.slot-actions .cta {
+  width: 100%;
+  min-height: 62px;
+  font-size: 25px;
+}
+
+/* ---------- 상점 ---------- */
+.shop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.shop-head .page-title {
+  margin: 0;
+}
+.shop-desc {
+  margin: 4px 0 12px;
+  font-size: 13px;
+  color: var(--sub);
+}
+.shop-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.shop-tabs .chip {
+  font-size: 15px;
+}
+.shop-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  animation: fadeUp 0.25s ease both;
+}
+.shop-item {
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 6px 10px;
+}
+.shop-item > b {
+  font-family: var(--f-display);
+  font-weight: 400;
+  font-size: 17px;
+  line-height: 1;
+}
+.shop-swatch {
+  height: 58px;
+  display: grid;
+  place-items: center;
+}
+.shop-swatch .art {
+  mix-blend-mode: multiply;
+}
+.swatch {
+  display: block;
+  width: 64px;
+  height: 52px;
+  border-radius: 12px;
+}
+.swatch.paper-bg {
+  background-color: var(--paper);
+  box-shadow: inset 0 0 0 1.5px rgba(75, 51, 38, 0.35);
+}
+.swatch-cal {
+  display: block;
+  height: 100%;
+  background-image: radial-gradient(rgba(75, 51, 38, 0.35) 1.4px, transparent 1.6px);
+  background-size: 10px 10px;
+  background-position: 3px 12px;
+  border-radius: 12px;
+}
+.shop-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 74px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1.6px var(--ink);
+  font-family: var(--f-num);
+  font-size: 14px;
+  color: var(--ink);
+}
+.shop-btn.buy {
+  background: var(--yellow);
+}
+.shop-btn.on {
+  background: var(--pink);
+}
+.shop-btn:disabled {
+  opacity: 0.45;
+}
+.shop-btn.on:disabled {
+  opacity: 1;
+}
+.shop-btn:active:not(:disabled) {
+  transform: scale(0.94);
+}
+.home-actions .cta {
+  white-space: nowrap;
+  font-size: 21px;
+  padding-left: 10px;
+  padding-right: 10px;
+}
+.home .cal-grid {
+  grid-auto-rows: 47px;
+}

@@ -152,7 +152,7 @@
   mix-blend-mode: multiply;
 }
 .d-title {
-  margin: 2px 0 12px;
+  margin: 4px 0 16px;
   padding-right: 80px;
   font-family: var(--f-diary);
   font-weight: 400;
@@ -230,7 +230,7 @@
 /* ---------- 손글씨 본문 (줄공책) ---------- */
 .d-text {
   --lh: 28px;
-  margin: 12px 4px 0;
+  margin: 20px 6px 0;
   min-height: calc(var(--lh) * 3);
   font-family: var(--f-diary);
   font-size: 15.5px;
@@ -248,7 +248,7 @@
   justify-content: flex-end;
   align-items: center;
   gap: 4px;
-  margin-top: 8px;
+  margin-top: 12px;
 }
 .d-foot .art {
   mix-blend-mode: multiply;

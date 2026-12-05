@@ -11,9 +11,10 @@ import { SettingsModal } from './components/SettingsModal';
 import { DiaryViewer } from './components/DiaryViewer';
 import { DiaryBook } from './components/DiaryBook';
 import { Crayon, CrayonDefs } from './components/Crayon';
-import { Art } from './components/Art';
-import { C, CButton, RoundButton } from './components/ui';
-import { HomeScreen } from './screens/HomeScreen';
+import { RoundButton } from './components/ui';
+import { HomeScreen, type Intro } from './screens/HomeScreen';
+import { ShopScreen } from './screens/ShopScreen';
+import { balanceOf, buy, decorOf, equip, loadShop, saveShop, type ShopItem, type ShopState } from './lib/shop';
 import { WriteScreen } from './screens/WriteScreen';
 import { GeneratingScreen } from './screens/GeneratingScreen';
 import { SplashScreen } from './screens/SplashScreen';
@@ -40,6 +41,9 @@ export default function App() {
   /** 일기 보기(페이지 넘기기) 창 — 처음 펼칠 일기 id */
   const [bookAt, setBookAt] = useState<string | null>(null);
   const [splash, setSplash] = useState<'on' | 'leaving' | 'off'>('on');
+  /** 로딩 화면이 걷힐 때 달력·버튼이 뿅뿅 등장하는 연출 (처음 한 번) */
+  const [intro, setIntro] = useState<Intro>('wait');
+  const [shop, setShop] = useState<ShopState>(loadShop);
   const [modal, setModal] = useState<null | 'settings'>(null);
   /** 서버에 OpenAI 키가 있으면 true → 자동으로 AI 일기·그림 생성 */
   const [serverReady, setServerReady] = useState(false);
@@ -75,6 +79,13 @@ export default function App() {
     const t1 = window.setTimeout(() => setSplash('leaving'), Math.max(0, SPLASH_MS - performance.now()));
     return () => window.clearTimeout(t1);
   }, [loaded]);
+  useEffect(() => {
+    if (splash === 'on') return;
+    setIntro((v) => (v === 'wait' ? 'play' : v));
+    const t = window.setTimeout(() => setIntro('done'), 1600);
+    return () => window.clearTimeout(t);
+  }, [splash]);
+
   useEffect(() => {
     if (splash !== 'leaving') return;
     const t = window.setTimeout(() => setSplash('off'), 450);
@@ -180,6 +191,23 @@ export default function App() {
     toast('모든 일기를 지웠어요');
   };
 
+  /* ---------- 상점 ---------- */
+  const balance = balanceOf(entries, shop);
+  const updateShop = (next: ShopState) => {
+    setShop(next);
+    saveShop(next);
+  };
+  const buyItem = (item: ShopItem) => {
+    if (balance < item.price) {
+      toast('코인이 부족해요');
+      return;
+    }
+    if (!window.confirm(`'${item.name}'을(를) ${item.price.toLocaleString('ko-KR')}코인에 살까요?`)) return;
+    updateShop(buy(shop, item));
+    toast(`${item.name} 구매! 달력에 적용했어요`);
+  };
+  const equipItem = (item: ShopItem) => updateShop(equip(shop, item));
+
   /* ---------- 렌더 ---------- */
   const resultBackdrop =
     flow?.kind === 'result' ? THEMES[flow.entry.analysis.themeCode]?.backdrop : undefined;
@@ -222,21 +250,10 @@ export default function App() {
           onRedraw={() => redraw(entry, 'result')}
           onRewrite={() => rewrite(entry)}
           toast={toast}
-          footer={
-            <CButton
-              color={C.yellow}
-              className="book-cta"
-              seed={8}
-              disabled={redrawing}
-              onClick={() => {
-                close();
-                openBook(entry);
-              }}
-            >
-              <Art name="nav-book" size={26} />
-              전체 일기 보기
-            </CButton>
-          }
+          onViewAll={() => {
+            close();
+            openBook(entry);
+          }}
         />
       </div>
     );
@@ -250,9 +267,13 @@ export default function App() {
             onSelect={setSelected}
             onWrite={() => startWrite(selected)}
             onView={() => openBook()}
-            onCollection={() => setTab('collection')}
+            onShop={() => setTab('shop')}
+            balance={balance}
+            decor={decorOf(shop)}
+            intro={intro}
           />
         )}
+        {tab === 'shop' && <ShopScreen shop={shop} balance={balance} onBuy={buyItem} onEquip={equipItem} />}
         {tab === 'collection' && <CollectionScreen entries={entries} />}
       </>
     );

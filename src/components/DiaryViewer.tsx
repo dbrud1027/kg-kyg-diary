@@ -1,12 +1,9 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import type { DiaryEntry } from '../types';
 import { DiaryPage } from './DiaryPage';
 import { downloadDiaryImage, shareDiaryImage } from '../lib/exportImage';
-import { won } from '../lib/rewards';
 import { formatKoreanDate } from '../lib/date';
 import { THEMES } from '../data/themes';
-import { Crayon } from './Crayon';
-import { Art } from './Art';
 import { C, IconAction } from './ui';
 
 type Props = {
@@ -19,8 +16,8 @@ type Props = {
   onRewrite: () => void;
   onDelete?: () => void;
   toast: (msg: string) => void;
-  /** 버튼 줄 아래에 붙는 추가 버튼 (예: 전체 일기 보기) */
-  footer?: ReactNode;
+  /** 결과창: 다시 그리기 대신 '전체 일기 보기' 버튼을 보여 준다 */
+  onViewAll?: () => void;
 };
 
 /**
@@ -47,12 +44,11 @@ function useFitScale(boxRef: React.RefObject<HTMLDivElement | null>, pageRef: Re
   return k;
 }
 
-export function DiaryViewer({ entry, fresh, warning, redrawing, onRedraw, onRewrite, onDelete, toast, footer }: Props) {
+export function DiaryViewer({ entry, fresh, warning, redrawing, onRedraw, onRewrite, onDelete, toast, onViewAll }: Props) {
   const pageRef = useRef<HTMLDivElement>(null);
   const fitRef = useRef<HTMLDivElement>(null);
   const k = useFitScale(fitRef, pageRef);
   const [busy, setBusy] = useState<'save' | 'share' | null>(null);
-  const [showWage, setShowWage] = useState(false);
   const filename = `토벌일기_${entry.dateKey}.png`;
   const backdrop = THEMES[entry.analysis.themeCode]?.backdrop ?? '#fff4e4';
 
@@ -100,35 +96,18 @@ export function DiaryViewer({ entry, fresh, warning, redrawing, onRedraw, onRewr
         </div>
       </div>
 
-      {fresh && (
-        <div className="wage-wrap">
-          <Crayon as="button" shape="pill" fill={C.yellow} className="wage-pop" onClick={() => setShowWage((v) => !v)} seed={12}>
-            <Art name="coin" size={30} />
-            <b>+{won(entry.wage)}</b>
-          </Crayon>
-          {showWage && (
-            <ul className="wage-list">
-              {entry.wageItems.map((w) => (
-                <li key={w.label}>
-                  <span>{w.label}</span>
-                  <span>+{won(w.amount)}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      )}
-
       {note && <p className="note">{note}</p>}
 
       <div className="actions">
         <IconAction art="save" label={busy === 'save' ? '저장 중' : '저장'} onClick={save} disabled={!!busy || redrawing} />
         <IconAction art="share" label="공유" onClick={share} disabled={!!busy || redrawing} color={C.blue} />
-        <IconAction art="crayon" label={redrawing ? '그리는 중' : '다시 그리기'} onClick={onRedraw} disabled={!!busy || redrawing} color={C.green} />
+        {onViewAll ? (
+          <IconAction art="nav-book" label="전체 일기" onClick={onViewAll} disabled={!!busy} color={C.yellow} />
+        ) : (
+          <IconAction art="crayon" label={redrawing ? '그리는 중' : '다시 그리기'} onClick={onRedraw} disabled={!!busy || redrawing} color={C.green} />
+        )}
         <IconAction art="eraser" label="다시 쓰기" onClick={onRewrite} disabled={redrawing} color={C.pink} />
       </div>
-
-      {footer}
 
       {onDelete && (
         <button className="text-btn" onClick={onDelete}>

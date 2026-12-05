@@ -1,0 +1,106 @@
+import type { ArtName } from '../components/Art';
+import type { DiaryEntry } from '../types';
+import { totalWage } from './rewards';
+
+/**
+ * 코인 상점 — 모은 노동 보수로 메인(달력) 화면을 꾸민다.
+ * 구매·장착 상태는 이 기기(localStorage)에 저장한다.
+ */
+export type ShopKind = 'calendar' | 'paper' | 'sticker';
+
+export interface ShopItem {
+  id: string;
+  kind: ShopKind;
+  name: string;
+  price: number;
+  /** calendar: 달력 색, paper: 배경 클래스, sticker: 그림 이름 */
+  value: string;
+}
+
+export const SHOP_TABS: { kind: ShopKind; label: string }[] = [
+  { kind: 'calendar', label: '달력 색' },
+  { kind: 'paper', label: '배경' },
+  { kind: 'sticker', label: '스티커' },
+];
+
+export const SHOP_ITEMS: ShopItem[] = [
+  { id: 'cal-cream', kind: 'calendar', name: '크림', price: 0, value: '#fffaf0' },
+  { id: 'cal-pink', kind: 'calendar', name: '딸기 우유', price: 800, value: '#ffe1e8' },
+  { id: 'cal-lemon', kind: 'calendar', name: '레몬', price: 800, value: '#fff1bd' },
+  { id: 'cal-mint', kind: 'calendar', name: '민트', price: 800, value: '#dcf2e2' },
+  { id: 'cal-sky', kind: 'calendar', name: '하늘', price: 800, value: '#ddebfa' },
+  { id: 'cal-lavender', kind: 'calendar', name: '라벤더', price: 1200, value: '#ebe2fb' },
+
+  { id: 'paper-plain', kind: 'paper', name: '기본 종이', price: 0, value: 'plain' },
+  { id: 'paper-grid', kind: 'paper', name: '모눈', price: 1000, value: 'grid' },
+  { id: 'paper-dots', kind: 'paper', name: '땡땡이', price: 1000, value: 'dots' },
+  { id: 'paper-stripe', kind: 'paper', name: '줄무늬', price: 1200, value: 'stripe' },
+  { id: 'paper-gingham', kind: 'paper', name: '깅엄 체크', price: 1500, value: 'gingham' },
+  { id: 'paper-hearts', kind: 'paper', name: '하트', price: 1500, value: 'hearts' },
+
+  { id: 'st-star', kind: 'sticker', name: '별', price: 500, value: 'st-star' },
+  { id: 'st-flower', kind: 'sticker', name: '꽃', price: 500, value: 'st-flower' },
+  { id: 'st-heart', kind: 'sticker', name: '하트', price: 500, value: 'st-heart' },
+  { id: 'st-onigiri', kind: 'sticker', name: '주먹밥', price: 700, value: 'st-onigiri' },
+  { id: 'st-pudding', kind: 'sticker', name: '푸딩', price: 700, value: 'st-pudding' },
+  { id: 'st-teacup', kind: 'sticker', name: '찻잔', price: 700, value: 'st-teacup' },
+  { id: 'st-umbrella', kind: 'sticker', name: '우산', price: 700, value: 'st-umbrella' },
+  { id: 'st-rainbow', kind: 'sticker', name: '무지개', price: 900, value: 'weather-rainbow' },
+  { id: 'st-sunny', kind: 'sticker', name: '해님', price: 900, value: 'weather-sunny' },
+];
+
+/** 달력에 동시에 붙일 수 있는 스티커 수 */
+export const MAX_STICKERS = 3;
+
+export interface ShopState {
+  spent: number;
+  owned: string[];
+  calendar: string;
+  paper: string;
+  stickers: string[];
+}
+
+const KEY = 'labor-diary:shop';
+const FREE = SHOP_ITEMS.filter((i) => i.price === 0).map((i) => i.id);
+const DEFAULT: ShopState = { spent: 0, owned: FREE, calendar: 'cal-cream', paper: 'paper-plain', stickers: [] };
+
+export function loadShop(): ShopState {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return { ...DEFAULT };
+    const s = { ...DEFAULT, ...JSON.parse(raw) } as ShopState;
+    return { ...s, owned: [...new Set([...FREE, ...s.owned])] };
+  } catch {
+    return { ...DEFAULT };
+  }
+}
+
+export const saveShop = (s: ShopState) => localStorage.setItem(KEY, JSON.stringify(s));
+
+export const itemOf = (id: string) => SHOP_ITEMS.find((i) => i.id === id);
+
+/** 보유 코인 = 지금까지 받은 노동 보수 − 상점에서 쓴 코인 */
+export const balanceOf = (entries: DiaryEntry[], shop: ShopState) => Math.max(0, totalWage(entries) - shop.spent);
+
+export const isEquipped = (s: ShopState, item: ShopItem) =>
+  item.kind === 'calendar' ? s.calendar === item.id : item.kind === 'paper' ? s.paper === item.id : s.stickers.includes(item.id);
+
+/** 장착(스티커는 켜기/끄기, 최대 MAX_STICKERS개 — 넘치면 가장 먼저 붙인 것을 뗀다) */
+export function equip(s: ShopState, item: ShopItem): ShopState {
+  if (item.kind === 'calendar') return { ...s, calendar: item.id };
+  if (item.kind === 'paper') return { ...s, paper: item.id };
+  if (s.stickers.includes(item.id)) return { ...s, stickers: s.stickers.filter((x) => x !== item.id) };
+  return { ...s, stickers: [...s.stickers, item.id].slice(-MAX_STICKERS) };
+}
+
+export const buy = (s: ShopState, item: ShopItem): ShopState =>
+  equip({ ...s, spent: s.spent + item.price, owned: [...s.owned, item.id] }, item);
+
+/** 메인 화면에 적용할 꾸미기 값 */
+export function decorOf(s: ShopState) {
+  return {
+    calendarColor: itemOf(s.calendar)?.value ?? '#fffaf0',
+    paper: itemOf(s.paper)?.value ?? 'plain',
+    stickers: s.stickers.map((id) => itemOf(id)?.value).filter(Boolean) as ArtName[],
+  };
+}

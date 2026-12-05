@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { CharacterId, DiaryAnswers, LaborType, MoodType } from '../types';
-import { CHARACTERS } from '../data/characters';
+import { SlotMachine } from '../components/SlotMachine';
 import { EVENT_EXAMPLES, LABOR_OPTIONS, MOOD_OPTIONS, REWARD_TAGS } from '../data/questions';
 import { Crayon } from '../components/Crayon';
 import { Art } from '../components/Art';
@@ -73,28 +73,7 @@ export function WriteScreen({ initial, initialCharacter, onCancel, onSubmit }: P
         {step > 0 && <span className="q-no">Q{step}</span>}
         <h2 className="q-title">{TITLES[step]}</h2>
 
-        {step === 0 && (
-          <div className="char-list">
-            {CHARACTERS.map((c, i) => (
-              <Crayon
-                key={`${c.id}-${character === c.id}`}
-                as="button"
-                className="char-card"
-                fill={character === c.id ? C.pink : C.paper}
-                hatch={character === c.id}
-                radius={24}
-                seed={70 + i}
-                onClick={() => pick(() => setCharacter(c.id))}
-              >
-                <img src={`/images/char-${c.id}.png`} alt="" />
-                <span>
-                  <b>{c.name}</b>
-                  <small>{c.short}</small>
-                </span>
-              </Crayon>
-            ))}
-          </div>
-        )}
+        {step === 0 && <SlotMachine value={character} onResult={setCharacter} onNext={next} />}
 
         {step === 1 && (
           <div className="opt-grid">
@@ -204,7 +183,7 @@ export function WriteScreen({ initial, initialCharacter, onCancel, onSubmit }: P
         )}
       </div>
 
-      {(step === 2 || step === 4 || (step === 0 && character) || (step === 1 && labor) || (step === 3 && mood)) && (
+      {(step === 2 || step === 4 || (step === 1 && labor) || (step === 3 && mood)) && (
         <div className="write-next">
           {step < 4 ? (
             <CButton color={C.pink} onClick={next} disabled={!canNext} seed={2}>

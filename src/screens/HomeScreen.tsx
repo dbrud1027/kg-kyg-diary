@@ -1,24 +1,40 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type CSSProperties } from 'react';
 import { MAX_PER_DAY, type DiaryEntry } from '../types';
 import { fromDateKey, toDateKey, todayKey, weekdayOf, WEEKDAY_LABELS } from '../lib/date';
-import { rankOf, totalWage, won } from '../lib/rewards';
+import { rankOf, won } from '../lib/rewards';
+import type { ArtName } from '../components/Art';
 import { Crayon } from '../components/Crayon';
 import { Art } from '../components/Art';
 import { C, CButton, RoundButton } from '../components/ui';
 
+export type Decor = { calendarColor: string; paper: string; stickers: ArtName[] };
+/** 첫 진입 연출: wait(로딩 화면 아래에서 숨김) → play(뿅뿅 등장) → done */
+export type Intro = 'wait' | 'play' | 'done';
+
 type Props = {
   entries: DiaryEntry[];
+  balance: number;
+  decor: Decor;
+  intro: Intro;
   selected: string;
   onSelect: (dateKey: string) => void;
   onWrite: () => void;
   onView: () => void;
-  onCollection: () => void;
+  onShop: () => void;
 };
 
-export function HomeScreen({ entries, selected, onSelect, onWrite, onView, onCollection }: Props) {
+/** 상점 스티커를 붙이는 자리 (달력 카드 모서리) */
+const STICKER_SLOTS: CSSProperties[] = [
+  { left: -12, top: -18, transform: 'rotate(-14deg)' },
+  { right: 60, top: -26, transform: 'rotate(12deg)' },
+  { left: -8, bottom: -16, transform: 'rotate(8deg)' },
+];
+
+export function HomeScreen({ entries, balance, decor, intro, selected, onSelect, onWrite, onView, onShop }: Props) {
   const tk = todayKey();
   const sel = fromDateKey(selected);
   const [ym, setYm] = useState({ y: sel.getFullYear(), m: sel.getMonth() });
+  const [tip, setTip] = useState(false);
   const r = rankOf(entries);
 
   /** 날짜별 일기 목록 (작성 순) */
@@ -45,84 +61,120 @@ export function HomeScreen({ entries, selected, onSelect, onWrite, onView, onCol
 
   const count = byDay.get(selected)?.length ?? 0;
   const full = count >= MAX_PER_DAY;
+  const tipText = r.next ? `${r.next.name}까지 ${r.toNext}점 남았어요` : '최고 등급이에요!';
+  /** 등장 순서 (CSS 지연 시간) */
+  const pop = (i: number) => ({ '--pop': i } as CSSProperties);
 
   return (
-    <div className="screen home">
+    <div className={`screen home paper-bg paper-${decor.paper} intro-${intro}`}>
       <div className="home-top">
-        <Crayon as="button" shape="pill" fill={C.yellow} className="chip-btn" onClick={onCollection} aria-label="누적 노동 보수">
+        <span
+          className={`rank-wrap ${tip ? 'show' : ''}`}
+          style={pop(0)}
+          onMouseEnter={() => setTip(true)}
+          onMouseLeave={() => setTip(false)}
+        >
+          <Crayon
+            as="button"
+            shape="pill"
+            fill={C.paper}
+            hatch={false}
+            className="chip-btn pop"
+            onClick={() => setTip((v) => !v)}
+            aria-label={`${r.rank.name} · ${tipText}`}
+          >
+            <Art name="medal" size={26} />
+            <b>{r.rank.badge}</b>
+          </Crayon>
+          <span className="rank-tip" role="tooltip">
+            <b>{r.rank.name}</b>
+            {tipText}
+          </span>
+        </span>
+        <Crayon as="button" shape="pill" fill={C.yellow} className="chip-btn coin-chip pop" style={pop(1)} onClick={onShop} aria-label={`보유 코인 ${won(balance)} · 상점`}>
           <Art name="coin" size={26} />
-          <b>{won(totalWage(entries))}</b>
-        </Crayon>
-        <Crayon as="button" shape="pill" fill={C.paper} hatch={false} className="chip-btn" onClick={onCollection} aria-label={r.rank.name}>
-          <Art name="medal" size={26} />
-          <b>{r.rank.badge}</b>
+          <b>{won(balance)}</b>
         </Crayon>
       </div>
 
-      <Crayon className="cal-card" fill={C.paper} hatch={false} radius={22} seed={9}>
-        <div className="cal-head">
-          <RoundButton onClick={() => move(-1)} aria-label="이전 달">
-            ‹
-          </RoundButton>
-          <h1>
-            {ym.y !== now.getFullYear() && <small>{ym.y}년 </small>}
-            {ym.m + 1}월
-          </h1>
-          <RoundButton onClick={() => move(1)} aria-label="다음 달" disabled={atCurrentMonth}>
-            ›
-          </RoundButton>
-        </div>
-        <div className="cal-grid">
-          {WEEKDAY_LABELS.map((w, i) => (
-            <div key={w} className={`cal-wd ${i === 0 ? 'sun' : i === 6 ? 'sat' : ''}`}>
-              {w}
+      <div className="home-main">
+        <div className="cal-wrap pop" style={pop(2)}>
+          <Crayon className="cal-card" fill={decor.calendarColor} hatch={false} radius={22} seed={9}>
+            <div className="cal-head">
+              <RoundButton onClick={() => move(-1)} aria-label="이전 달">
+                ‹
+              </RoundButton>
+              <h1>
+                {ym.y !== now.getFullYear() && <small>{ym.y}년 </small>}
+                {ym.m + 1}월
+              </h1>
+              <RoundButton onClick={() => move(1)} aria-label="다음 달" disabled={atCurrentMonth}>
+                ›
+              </RoundButton>
             </div>
+            <div className="cal-grid">
+              {WEEKDAY_LABELS.map((w, i) => (
+                <div key={w} className={`cal-wd ${i === 0 ? 'sun' : i === 6 ? 'sat' : ''}`}>
+                  {w}
+                </div>
+              ))}
+              {cells.map((key, i) => {
+                if (!key) return <div key={`e${i}`} />;
+                const list = byDay.get(key);
+                const last = list?.[list.length - 1];
+                const day = Number(key.slice(-2));
+                const future = key > tk;
+                return (
+                  <button
+                    key={key}
+                    className={`cal-day day-pop ${list ? 'has' : ''} ${future ? 'future' : ''} ${key === tk ? 'today' : ''}`}
+                    style={{ '--d': i } as CSSProperties}
+                    disabled={future}
+                    onClick={() => onSelect(key)}
+                    aria-pressed={key === selected}
+                    aria-label={`${day}일${list ? ` 일기 ${list.length}개` : ''}`}
+                  >
+                    {key === selected && <Crayon as="span" className="sel-ring" shape="ellipse" fill="#fde49b" stroke="#ee8fa6" strokeWidth={2.2} seed={day} />}
+                    <span className="d-num">{day}</span>
+                    {last && <Art name={`mood-${last.answers.mood}`} size={30} className="d-mood" />}
+                    {list && list.length > 1 && <span className="d-count">{list.length}</span>}
+                  </button>
+                );
+              })}
+            </div>
+          </Crayon>
+          {decor.stickers.map((s, i) => (
+            <span key={s} className="cal-sticker" style={STICKER_SLOTS[i]}>
+              <Art name={s} size={50} />
+            </span>
           ))}
-          {cells.map((key, i) => {
-            if (!key) return <div key={`e${i}`} />;
-            const list = byDay.get(key);
-            const last = list?.[list.length - 1];
-            const day = Number(key.slice(-2));
-            const future = key > tk;
-            return (
-              <button
-                key={key}
-                className={`cal-day ${list ? 'has' : ''} ${future ? 'future' : ''} ${key === tk ? 'today' : ''}`}
-                disabled={future}
-                onClick={() => onSelect(key)}
-                aria-pressed={key === selected}
-                aria-label={`${day}일${list ? ` 일기 ${list.length}개` : ''}`}
-              >
-                {key === selected && <Crayon as="span" className="sel-ring" shape="ellipse" fill="#fde49b" stroke="#ee8fa6" strokeWidth={2.2} seed={day} />}
-                <span className="d-num">{day}</span>
-                {last && <Art name={`mood-${last.answers.mood}`} size={32} className="d-mood" />}
-                {list && list.length > 1 && <span className="d-count">{list.length}</span>}
-              </button>
-            );
-          })}
         </div>
-      </Crayon>
 
-      <div className="sel-info">
-        <span className="sel-date">
-          {sel.getMonth() + 1}월 {sel.getDate()}일 <small>{weekdayOf(selected)}요일</small>
-        </span>
-        <span className="sel-count" aria-label={`일기 ${count}/${MAX_PER_DAY}`}>
-          {Array.from({ length: MAX_PER_DAY }, (_, i) => (
-            <i key={i} className={i < count ? 'on' : ''} />
-          ))}
-        </span>
-      </div>
+        <div className="sel-info pop" style={pop(3)}>
+          <span className="sel-date">
+            {sel.getMonth() + 1}월 {sel.getDate()}일 <small>{weekdayOf(selected)}요일</small>
+          </span>
+          <span className="sel-count" aria-label={`일기 ${count}/${MAX_PER_DAY}`}>
+            {Array.from({ length: MAX_PER_DAY }, (_, i) => (
+              <i key={i} className={i < count ? 'on' : ''} />
+            ))}
+          </span>
+        </div>
 
-      <div className="home-actions">
-        <CButton color={C.pink} className="cta" onClick={onWrite} disabled={full} seed={4}>
-          <Art name="pencil" size={30} />
-          {full ? '다 썼어요' : '일기 쓰기'}
-        </CButton>
-        <CButton color={C.yellow} className="cta" onClick={onView} disabled={entries.length === 0} seed={6}>
-          <Art name="nav-book" size={30} />
-          일기 보기
-        </CButton>
+        <div className="home-actions">
+          <span className="pop" style={pop(4)}>
+            <CButton color={C.pink} className="cta" onClick={onWrite} disabled={full} seed={4}>
+              <Art name="pencil" size={30} />
+              {full ? '3개 다 썼어요' : '일기 쓰기'}
+            </CButton>
+          </span>
+          <span className="pop" style={pop(5)}>
+            <CButton color={C.yellow} className="cta" onClick={onView} disabled={entries.length === 0} seed={6}>
+              <Art name="nav-book" size={28} />
+              일기 보기
+            </CButton>
+          </span>
+        </div>
       </div>
     </div>
   );

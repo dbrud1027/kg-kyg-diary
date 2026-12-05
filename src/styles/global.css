@@ -1842,3 +1842,68 @@ details.adv .field > label {
   font-weight: 400;
   color: var(--pink-deep);
 }
+
+/* ---------- 달력 위 친구들의 한마디 (말풍선) ---------- */
+.friend-talk {
+  --tx: 0px;
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  top: -160px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  animation: talkIn 0.45s 0.3s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+/* 말꼬리가 말하는 친구 머리 쪽을 가리키게 (단체 그림 기준 위치) */
+.talk-usa {
+  --tx: -78px;
+}
+.talk-shiro {
+  --tx: 6px;
+}
+.talk-hachi {
+  --tx: 88px;
+}
+.talk-bubble {
+  display: flex !important;
+  align-items: baseline;
+  gap: 6px;
+  padding: 7px 14px 6px;
+  font-family: var(--f-display);
+  font-size: 16px;
+  line-height: 1.2;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.talk-name {
+  font-weight: 400;
+  font-size: 12px;
+  color: var(--pink-deep);
+}
+.talk-hachi .talk-name {
+  color: #5f88a8;
+}
+.talk-usa .talk-name {
+  color: #c9932f;
+}
+.talk-tail {
+  position: absolute;
+  left: calc(50% + var(--tx) - 10px);
+  top: calc(100% - 2px);
+  width: 20px;
+  height: 14px;
+  overflow: visible;
+}
+.intro-wait .friend-talk {
+  opacity: 0;
+  animation: none;
+}
+.intro-play .friend-talk {
+  animation-delay: 1.15s;
+}
+@keyframes talkIn {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(8px) scale(0.85);
+  }
+}

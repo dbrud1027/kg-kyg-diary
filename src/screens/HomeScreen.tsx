@@ -5,6 +5,7 @@ import { rankOf, won } from '../lib/rewards';
 import { Crayon } from '../components/Crayon';
 import { Art, DecoSticker } from '../components/Art';
 import { C, CButton, RoundButton } from '../components/ui';
+import { TALK_NAMES, pickTalk } from '../data/talk';
 
 export type Decor = { calendarColor: string; paper: string; stickers: string[] };
 /** 첫 진입 연출: wait(로딩 화면 아래에서 숨김) → play(뿅뿅 등장) → done */
@@ -37,6 +38,8 @@ export function HomeScreen({ entries, balance, decor, intro, selected, onSelect,
   const sel = fromDateKey(selected);
   const [ym, setYm] = useState({ y: sel.getFullYear(), m: sel.getMonth() });
   const [tip, setTip] = useState(false);
+  /** 들어올 때마다 친구 한 명이 한마디 */
+  const [talk] = useState(pickTalk);
   const r = rankOf(entries);
 
   /** 날짜별 일기 목록 (작성 순) */
@@ -101,6 +104,17 @@ export function HomeScreen({ entries, balance, decor, intro, selected, onSelect,
 
       <div className="home-main">
         <div className="cal-wrap pop" style={pop(2)}>
+          {!preview && (
+            <div className={`friend-talk talk-${talk.who}`} role="status">
+              <Crayon as="span" className="talk-bubble" fill="#fffdf8" hatch={false} radius={16} strokeWidth={2} seed={77}>
+                <b className="talk-name">{TALK_NAMES[talk.who]}</b>
+                {talk.text}
+              </Crayon>
+              <svg className="talk-tail" viewBox="0 0 20 14" aria-hidden>
+                <path d="M1,0 Q8,6 6,13 Q12,6 19,0" fill="#fffdf8" stroke="#6b4226" strokeWidth="2" strokeLinejoin="round" />
+              </svg>
+            </div>
+          )}
           <img className="cal-friends" src="/images/group-friends.png" alt="" aria-hidden draggable={false} />
           <Crayon className={`cal-card ${cells.length > 35 ? 'six' : ''}`} fill={decor.calendarColor} hatch={false} radius={22} seed={9}>
             <div className="cal-head">

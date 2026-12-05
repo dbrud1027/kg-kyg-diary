@@ -1771,3 +1771,38 @@ details.adv .field > label {
   white-space: nowrap;
   font-size: 21px;
 }
+
+/* 상점에 들어오면 달력이 쓱 올라가 아래 판매 목록과 겹치지 않게 */
+.home.preview .home-main {
+  animation: shopLift 0.35s cubic-bezier(0.3, 1.2, 0.5, 1) both;
+}
+@keyframes shopLift {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translateY(-66px);
+  }
+}
+.shop-row {
+  cursor: grab;
+  touch-action: pan-x;
+  scroll-snap-type: x proximity;
+  -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent);
+  mask-image: linear-gradient(90deg, #000 88%, transparent);
+}
+.shop-row.at-end {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.shop-row.dragging {
+  cursor: grabbing;
+  scroll-snap-type: none;
+}
+.shop-item {
+  scroll-snap-align: start;
+}
+/* 6주짜리 달은 상점에서만 줄 간격을 살짝 줄여 판매 목록과 겹치지 않게 */
+.home.preview .cal-card.six .cal-grid {
+  grid-auto-rows: 42px;
+}

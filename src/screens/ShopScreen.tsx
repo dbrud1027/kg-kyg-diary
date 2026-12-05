@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type React from 'react';
 import type { DiaryEntry } from '../types';
 import {
   MAX_STICKERS,
@@ -40,6 +41,67 @@ function Swatch({ item }: { item: ShopItem }) {
 
 const noop = () => {};
 
+/** 가로 목록: 터치 스와이프 · 마우스 끌기 · 휠로 모두 넘길 수 있게 */
+function useDragScroll(dep: unknown) {
+  const ref = useRef<HTMLDivElement>(null);
+  const drag = useRef({ down: false, x: 0, left: 0, moved: false });
+  const [dragging, setDragging] = useState(false);
+  const [atEnd, setAtEnd] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.scrollLeft = 0;
+    const check = () => setAtEnd(el.scrollLeft + el.clientWidth >= el.scrollWidth - 4);
+    check();
+    const wheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      e.preventDefault();
+      el.scrollLeft += e.deltaY;
+    };
+    el.addEventListener('scroll', check, { passive: true });
+    el.addEventListener('wheel', wheel, { passive: false });
+    return () => {
+      el.removeEventListener('scroll', check);
+      el.removeEventListener('wheel', wheel);
+    };
+  }, [dep]);
+
+  const bind = {
+    ref,
+    onPointerDown: (e: React.PointerEvent) => {
+      if (e.pointerType !== 'mouse') return; // 터치는 브라우저 기본 스크롤
+      drag.current = { down: true, x: e.clientX, left: ref.current!.scrollLeft, moved: false };
+    },
+    onPointerMove: (e: React.PointerEvent) => {
+      const d = drag.current;
+      if (!d.down) return;
+      const dx = e.clientX - d.x;
+      if (!d.moved && Math.abs(dx) > 5) {
+        d.moved = true;
+        setDragging(true);
+      }
+      if (d.moved) ref.current!.scrollLeft = d.left - dx;
+    },
+    onPointerUp: () => {
+      drag.current.down = false;
+      setDragging(false);
+    },
+    onPointerLeave: () => {
+      drag.current.down = false;
+      setDragging(false);
+    },
+    /** 끌다가 놓을 때 아이템이 눌리지 않게 */
+    onClickCapture: (e: React.MouseEvent) => {
+      if (drag.current.moved) {
+        e.stopPropagation();
+        drag.current.moved = false;
+      }
+    },
+  };
+  return { bind, className: `${dragging ? 'dragging' : ''} ${atEnd ? 'at-end' : ''}` };
+}
+
 /**
  * 코인 상점 — 위에는 메인과 같은 자리의 달력이 미리보기로, 아래에는 판매 목록이 뜬다.
  * 아이템을 누르면 달력에 먼저 입혀 보고, [구매하기]를 눌러야 실제로 산다.
@@ -48,6 +110,7 @@ export function ShopScreen({ entries, selected, shop, balance, onCheckout }: Pro
   const [kind, setKind] = useState<ShopKind>('calendar');
   const [preview, setPreview] = useState<Preview>(() => previewOf(shop));
   const items = SHOP_ITEMS.filter((i) => i.kind === kind);
+  const row = useDragScroll(kind);
 
   const toBuy = unownedIn(shop, preview);
   const cost = toBuy.reduce((n, i) => n + i.price, 0);
@@ -91,7 +154,7 @@ export function ShopScreen({ entries, selected, shop, balance, onCheckout }: Pro
           {kind === 'sticker' && <small className="shop-hint">{MAX_STICKERS}개까지</small>}
         </div>
 
-        <div className="shop-row" key={kind}>
+        <div className={`shop-row ${row.className}`} {...row.bind}>
           {items.map((item, i) => {
             const owned = shop.owned.includes(item.id);
             const on = isOn(preview, item);

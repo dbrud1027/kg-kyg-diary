@@ -119,7 +119,7 @@ export function HomeScreen({ entries, balance, decor, intro, selected, onSelect,
               </span>
             ))}
           </div>
-          <Crayon className="cal-card" fill={decor.calendarColor} hatch={false} radius={22} seed={9}>
+          <Crayon className={`cal-card ${cells.length > 35 ? 'six' : ''}`} fill={decor.calendarColor} hatch={false} radius={22} seed={9}>
             <div className="cal-head">
               <RoundButton onClick={() => move(-1)} aria-label="이전 달">
                 ‹

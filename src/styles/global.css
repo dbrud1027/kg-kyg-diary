@@ -1699,32 +1699,46 @@ details.adv .field > label {
 .shop-tag.owned {
   color: var(--sub);
 }
-.shop-bar {
+/* 선택한(입혀 본) 아이템: 가격표 자리가 [구매] 버튼으로 */
+.shop-buy-tag {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 2px;
+  padding: 3px 7px;
+  font-family: var(--f-display);
+  font-size: 12.5px;
+  white-space: nowrap;
+  animation: buyPop 0.18s ease both;
+}
+.shop-buy-tag:active {
+  transform: scale(0.92);
+}
+.shop-buy-tag.poor {
+  color: var(--sub);
+}
+@keyframes buyPop {
+  from {
+    transform: scale(0.7);
+    opacity: 0;
+  }
+}
+/* 탭 오른쪽: 스티커 개수 안내 + 되돌리기(곡선 화살표) */
+.shop-head-right {
+  margin-left: auto;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 0 12px;
+  gap: 6px;
+}
+.shop-head-right .shop-hint {
+  margin-left: 0;
 }
 .shop-reset {
-  flex: none;
-  font-family: var(--f-display);
-  font-size: 16px;
-  color: var(--sub);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  width: 36px !important;
+  height: 36px !important;
+  color: var(--ink);
 }
 .shop-reset:disabled {
-  opacity: 0.4;
-}
-.shop-bar > span,
-.shop-buy {
-  flex: 1;
-}
-.shop-buy {
-  width: 100%;
-  min-height: 50px;
-  font-size: 20px;
-  gap: 4px;
+  opacity: 0.35;
 }
 
 /* ---------- 달력 위 줄에 매달린 친구들 액자 ---------- */

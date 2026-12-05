@@ -205,7 +205,7 @@ export default function App() {
       return;
     }
     updateShop(checkout(shop, p));
-    toast(items.length ? `${items.map((i) => i.name).join(', ')} 구매 완료!` : '달력에 적용했어요');
+    if (items.length) toast(`${items.map((i) => i.name).join(', ')} 구매 완료!`);
   };
 
   /* ---------- 렌더 ---------- */

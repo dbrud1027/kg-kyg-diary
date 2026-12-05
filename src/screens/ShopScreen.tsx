@@ -10,7 +10,6 @@ import {
   previewOf,
   samePreview,
   tryOn,
-  unownedIn,
   type Preview,
   type ShopItem,
   type ShopKind,
@@ -18,7 +17,7 @@ import {
 } from '../lib/shop';
 import { Crayon } from '../components/Crayon';
 import { Art, DecoSticker } from '../components/Art';
-import { C, CButton } from '../components/ui';
+import { C, RoundButton } from '../components/ui';
 import { HomeScreen } from './HomeScreen';
 
 type Props = {
@@ -112,10 +111,31 @@ export function ShopScreen({ entries, selected, shop, balance, onCheckout }: Pro
   const items = SHOP_ITEMS.filter((i) => i.kind === kind);
   const row = useDragScroll(kind);
 
-  const toBuy = unownedIn(shop, preview);
-  const cost = toBuy.reduce((n, i) => n + i.price, 0);
   const changed = !samePreview(shop, preview);
-  const poor = cost > balance;
+  const owns = (id: string) => shop.owned.includes(id);
+
+  /** 미리보기에서 아직 안 산 것은 빼고(extra 는 지금 사는 것) 실제로 달력에 적용할 꾸미기 */
+  const committed = (p: Preview, extra?: ShopItem): Preview => {
+    const keep = (id: string) => owns(id) || id === extra?.id;
+    return {
+      calendar: keep(p.calendar) ? p.calendar : shop.calendar,
+      paper: keep(p.paper) ? p.paper : shop.paper,
+      stickers: p.stickers.filter(keep),
+    };
+  };
+
+  /** 아이템 누르기: 달력에 입혀 보고, 이미 가진 것이면 바로 적용 */
+  const tap = (item: ShopItem) => {
+    const next = tryOn(preview, item);
+    setPreview(next);
+    if (owns(item.id)) {
+      const c = committed(next);
+      if (!samePreview(shop, c)) onCheckout(c);
+    }
+  };
+
+  /** 가격표 자리의 [구매] — 그 아이템만 사서 적용 */
+  const buyOne = (item: ShopItem) => onCheckout(committed(preview, item));
 
   return (
     <div className="shop-wrap">
@@ -151,15 +171,36 @@ export function ShopScreen({ entries, selected, shop, balance, onCheckout }: Pro
               </Crayon>
             ))}
           </div>
-          {kind === 'sticker' && <small className="shop-hint">{MAX_STICKERS}개까지</small>}
+          <div className="shop-head-right">
+            {kind === 'sticker' && <small className="shop-hint">{MAX_STICKERS}개까지</small>}
+            <RoundButton className="round-btn shop-reset" onClick={() => setPreview(previewOf(shop))} disabled={!changed} aria-label="되돌리기" title="되돌리기">
+              <svg viewBox="0 0 24 24" width={20} height={20} fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <path d="M9 14 4 9l5-5" />
+                <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+              </svg>
+            </RoundButton>
+          </div>
         </div>
 
         <div className={`shop-row ${row.className}`} {...row.bind}>
           {items.map((item, i) => {
-            const owned = shop.owned.includes(item.id);
+            const owned = owns(item.id);
             const on = isOn(preview, item);
             return (
-              <button key={item.id} className={`shop-item ${on ? 'on' : ''}`} onClick={() => setPreview((p) => tryOn(p, item))} aria-pressed={on}>
+              <div
+                key={item.id}
+                role="button"
+                tabIndex={0}
+                className={`shop-item ${on ? 'on' : ''}`}
+                onClick={() => tap(item)}
+                onKeyDown={(e) => {
+                  if (e.target !== e.currentTarget || (e.key !== 'Enter' && e.key !== ' ')) return;
+                  e.preventDefault();
+                  tap(item);
+                }}
+                aria-pressed={on}
+                aria-label={item.name}
+              >
                 <Crayon as="span" className="shop-item-card" fill={on ? '#fff3c4' : '#fffdf8'} hatch={false} radius={16} strokeWidth={on ? 2.6 : 1.8} seed={140 + i}>
                   <span className="shop-swatch">
                     <Swatch item={item} />
@@ -174,6 +215,24 @@ export function ShopScreen({ entries, selected, shop, balance, onCheckout }: Pro
                   )}
                   {owned ? (
                     <span className="shop-tag owned">보유</span>
+                  ) : on ? (
+                    <Crayon
+                      key={`buy-${item.price > balance}`}
+                      as="button"
+                      shape="pill"
+                      className={`shop-tag shop-buy-tag ${item.price > balance ? 'poor' : ''}`}
+                      fill={item.price > balance ? '#eee6dc' : C.pink}
+                      strokeWidth={1.5}
+                      seed={160 + i}
+                      onClick={(e: React.MouseEvent) => {
+                        e.stopPropagation();
+                        buyOne(item);
+                      }}
+                      aria-label={`${item.name} ${item.price.toLocaleString('ko-KR')}코인에 구매`}
+                    >
+                      <Art name="coin" size={13} />
+                      {item.price.toLocaleString('ko-KR')} 구매
+                    </Crayon>
                   ) : (
                     <span className="shop-tag">
                       <Art name="coin" size={14} />
@@ -181,28 +240,11 @@ export function ShopScreen({ entries, selected, shop, balance, onCheckout }: Pro
                     </span>
                   )}
                 </Crayon>
-              </button>
+              </div>
             );
           })}
         </div>
 
-        <div className="shop-bar">
-          <button className="shop-reset" onClick={() => setPreview(previewOf(shop))} disabled={!changed}>
-            되돌리기
-          </button>
-          <CButton color={cost > 0 ? C.yellow : C.pink} className="shop-buy" onClick={() => onCheckout(preview)} disabled={!changed || poor} seed={52}>
-            {!changed ? (
-              '지금 꾸민 그대로예요'
-            ) : cost > 0 ? (
-              <>
-                <Art name="coin" size={24} />
-                {poor ? `코인이 부족해요 (${cost.toLocaleString('ko-KR')})` : `${cost.toLocaleString('ko-KR')} 구매하기`}
-              </>
-            ) : (
-              '적용하기'
-            )}
-          </CButton>
-        </div>
       </Crayon>
     </div>
   );

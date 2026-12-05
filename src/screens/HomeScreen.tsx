@@ -24,11 +24,12 @@ type Props = {
   preview?: boolean;
 };
 
-/** 상점 스티커를 붙이는 자리 (달력 카드 모서리) */
+/** 상점 스티커를 붙이는 자리 (달력 카드 네 모서리: 좌상 → 우상 → 좌하 → 우하) */
 const STICKER_SLOTS: CSSProperties[] = [
   { left: -16, top: -24, transform: 'rotate(-14deg)' },
   { right: -16, top: -24, transform: 'rotate(12deg)' },
   { left: -8, bottom: -16, transform: 'rotate(8deg)' },
+  { right: -8, bottom: -16, transform: 'rotate(-9deg)' },
 ];
 
 export function HomeScreen({ entries, balance, decor, intro, selected, onSelect, onWrite, onView, onShop, preview }: Props) {

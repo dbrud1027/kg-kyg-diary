@@ -58,7 +58,7 @@ export const SHOP_ITEMS: ShopItem[] = [
 ];
 
 /** 달력에 동시에 붙일 수 있는 스티커 수 */
-export const MAX_STICKERS = 3;
+export const MAX_STICKERS = 4;
 
 export interface ShopState {
   spent: number;

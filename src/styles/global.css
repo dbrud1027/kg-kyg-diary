@@ -1619,13 +1619,19 @@ details.adv .field > label {
 .shop-item {
   flex: none;
   width: 80px;
+  /* 이름이 두 줄인 캐릭터 스티커와 한 줄인 일반 스티커의 카드 높이를 맞춘다 */
+  display: flex;
 }
 .shop-item-card {
   display: flex !important;
+  flex: 1;
   flex-direction: column;
   align-items: center;
   gap: 3px;
   padding: 7px 4px 7px;
+}
+.shop-item-card > .shop-tag {
+  margin-top: auto;
 }
 .shop-item.on .shop-item-card {
   transform: translateY(-2px);

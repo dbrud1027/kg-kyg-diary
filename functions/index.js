@@ -1,5 +1,5 @@
 // Firebase Functions (2nd gen) — /api/** 를 처리하는 서버.
-// OpenAI 키는 Secret Manager 의 OPENAI_API_KEY 를 사용한다 (kg-kyg-labor-diary 프로젝트).
+// OpenAI 키는 Secret Manager 의 OPENAI_API_KEY 를 사용한다 (kg-kyg-diary 프로젝트).
 //   firebase functions:secrets:set OPENAI_API_KEY   ← 이미 있으면 생략
 import { onRequest } from 'firebase-functions/v2/https';
 import { defineSecret } from 'firebase-functions/params';

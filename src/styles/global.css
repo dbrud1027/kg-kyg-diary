@@ -1632,6 +1632,7 @@ details.adv .field > label {
 }
 .shop-item-card > .shop-tag {
   margin-top: auto;
+  min-height: 24px;
 }
 .shop-item.on .shop-item-card {
   transform: translateY(-2px);
@@ -1701,12 +1702,16 @@ details.adv .field > label {
 }
 /* 선택한(입혀 본) 아이템: 가격표 자리가 [구매] 버튼으로 */
 .shop-buy-tag {
-  display: inline-flex !important;
+  display: flex !important;
   align-items: center;
-  gap: 2px;
-  padding: 3px 7px;
+  justify-content: center;
+  align-self: stretch;
+  margin: 0 3px;
+  height: 24px;
   font-family: var(--f-display);
-  font-size: 12.5px;
+  font-size: 15px;
+  letter-spacing: 3px;
+  text-indent: 3px;
   white-space: nowrap;
   animation: buyPop 0.18s ease both;
 }

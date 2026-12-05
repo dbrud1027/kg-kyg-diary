@@ -230,8 +230,7 @@ export function ShopScreen({ entries, selected, shop, balance, onCheckout }: Pro
                       }}
                       aria-label={`${item.name} ${item.price.toLocaleString('ko-KR')}코인에 구매`}
                     >
-                      <Art name="coin" size={13} />
-                      {item.price.toLocaleString('ko-KR')} 구매
+                      구매
                     </Crayon>
                   ) : (
                     <span className="shop-tag">

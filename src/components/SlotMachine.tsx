@@ -8,6 +8,14 @@ import { play } from '../lib/sfx';
 /** 릴 띠에서 얼굴 하나가 차지하는 높이(px) — CSS .reel-face 높이와 같아야 한다 */
 const FACE_H = 60;
 const IDS = CHARACTERS.map((c) => c.id);
+/** 주인공이 정해지면 기계 대신 뿅 나타나는 그림 (상점 스티커와 같은 누끼 이미지) */
+const REVEAL_IMG: Record<CharacterId, string> = {
+  shiro: '/images/stickers/shiro-1.png',
+  hachi: '/images/stickers/hachi-3.png',
+  usa: '/images/stickers/usa-1.png',
+};
+/** 마지막 릴이 멈추고 나서 친구가 등장하기까지 */
+const REVEAL_MS = 900;
 const N = IDS.length;
 /** 릴이 멈추는 시간 (왼쪽부터 차례로) */
 const STOP_MS = [1300, 1800, 2300];
@@ -111,6 +119,8 @@ export function SlotMachine({ value, onResult, onNext }: Props) {
   const [spinning, setSpinning] = useState(false);
   const [pulled, setPulled] = useState(false);
   const [stopped, setStopped] = useState<number>(value ? 3 : 0);
+  /** 기계를 치우고 주인공 그림을 보여 줄지 */
+  const [reveal, setReveal] = useState(!!value);
   const timers = useRef<number[]>([]);
 
   useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), []);
@@ -173,6 +183,12 @@ export function SlotMachine({ value, onResult, onNext }: Props) {
             setSpinning(false);
             onResult(target);
             timers.current.push(window.setTimeout(() => play('win'), 180));
+            timers.current.push(
+              window.setTimeout(() => {
+                setReveal(true);
+                play('pop');
+              }, REVEAL_MS),
+            );
           }
         }, ms),
       );
@@ -184,6 +200,11 @@ export function SlotMachine({ value, onResult, onNext }: Props) {
 
   return (
     <div className="slot">
+      {reveal && done && winner ? (
+        <div className="slot-reveal">
+          <img src={REVEAL_IMG[winner.id]} alt={winner.name} draggable={false} />
+        </div>
+      ) : (
       <div className={`slot-machine ${done ? 'win' : ''} ${spinning ? 'spinning' : ''}`}>
         <svg className="slot-art" viewBox="0 0 340 400" width={340} height={400} aria-hidden filter="url(#crayon-grain)">
           <Paths list={body.feet} />
@@ -247,6 +268,7 @@ export function SlotMachine({ value, onResult, onNext }: Props) {
 
         <button className="slot-lever-hit" data-sfx="lever" onClick={spin} disabled={spinning} aria-label="레버 당기기" />
       </div>
+      )}
 
       <p className={`slot-result ${done ? 'show' : ''}`} aria-live="polite">
         {done && winner ? (
@@ -263,7 +285,7 @@ export function SlotMachine({ value, onResult, onNext }: Props) {
       <div className="slot-actions">
         {done ? (
           <CButton color={C.pink} className="cta" onClick={onNext} seed={79}>
-            이 친구로 일기 쓰기
+            일기 쓰기
           </CButton>
         ) : (
           <CButton color={C.yellow} className="cta" data-sfx="lever" onClick={spin} disabled={spinning} seed={80}>

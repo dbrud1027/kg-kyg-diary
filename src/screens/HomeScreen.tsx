@@ -108,6 +108,7 @@ export function HomeScreen({ entries, balance, decor, intro, selected, onSelect,
 
       <div className="home-main">
         <div className="cal-wrap pop" style={pop(2)}>
+          {!preview && <p className="cal-tagline">"오늘의 일을 기록하자!"</p>}
           <img className="cal-friends" src="/images/group-friends.png" alt="" aria-hidden draggable={false} />
           <Crayon className={`cal-card ${cells.length > 35 ? 'six' : ''}`} fill={decor.calendarColor} hatch={false} radius={22} seed={9}>
             <div className="cal-head">
@@ -175,7 +176,7 @@ export function HomeScreen({ entries, balance, decor, intro, selected, onSelect,
 
         <div className="home-actions">
           <span className="pop" style={pop(4)}>
-            <CButton color={C.pink} className="cta" onClick={onWrite} disabled={full} seed={4}>
+            <CButton color={C.pink} className={`cta ${full ? 'is-full' : ''}`} onClick={onWrite} data-sfx={full ? 'nope' : undefined} seed={4}>
               <Art name="pencil" size={30} />
               {full ? '3개 다 썼어요' : '일기 쓰기'}
             </CButton>

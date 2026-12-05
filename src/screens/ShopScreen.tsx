@@ -110,6 +110,33 @@ export function ShopScreen({ entries, selected, shop, balance, onCheckout }: Pro
   const [preview, setPreview] = useState<Preview>(() => previewOf(shop));
   const items = SHOP_ITEMS.filter((i) => i.kind === kind);
   const row = useDragScroll(kind);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const [sheetBottom, setSheetBottom] = useState<number | null>(null);
+
+  /** 판매 목록을 달력 아래쪽과 하단 메뉴 사이의 한가운데에 둔다 (달력이 다 올라간 뒤 잰다) */
+  useEffect(() => {
+    const wrap = wrapRef.current;
+    if (!wrap) return;
+    const place = () => {
+      const cal = wrap.querySelector('.cal-card');
+      const sheet = wrap.querySelector<HTMLElement>('.shop-sheet');
+      const nav = document.querySelector('.bnav');
+      if (!cal || !sheet || !nav) return;
+      const k = wrap.getBoundingClientRect().height / wrap.offsetHeight || 1; // 화면 배율
+      const calBottom = cal.getBoundingClientRect().bottom;
+      const navTop = nav.getBoundingClientRect().top;
+      const h = sheet.getBoundingClientRect().height;
+      const top = calBottom + (navTop - calBottom - h) / 2;
+      const wrapBottom = wrap.getBoundingClientRect().bottom;
+      setSheetBottom(Math.round((wrapBottom - (top + h)) / k));
+    };
+    const t = window.setTimeout(place, 420);
+    window.addEventListener('resize', place);
+    return () => {
+      window.clearTimeout(t);
+      window.removeEventListener('resize', place);
+    };
+  }, [kind]);
 
   const changed = !samePreview(shop, preview);
   const owns = (id: string) => shop.owned.includes(id);
@@ -138,7 +165,7 @@ export function ShopScreen({ entries, selected, shop, balance, onCheckout }: Pro
   const buyOne = (item: ShopItem) => onCheckout(committed(preview, item));
 
   return (
-    <div className="shop-wrap">
+    <div className="shop-wrap" ref={wrapRef}>
       <HomeScreen
         entries={entries}
         selected={selected}
@@ -152,7 +179,7 @@ export function ShopScreen({ entries, selected, shop, balance, onCheckout }: Pro
         onShop={noop}
       />
 
-      <Crayon className="shop-sheet" fill={C.paper} hatch={false} radius={26} seed={51}>
+      <Crayon className="shop-sheet" fill={C.paper} hatch={false} radius={26} seed={51} style={sheetBottom !== null ? { bottom: sheetBottom } : undefined}>
         <div className="shop-sheet-head">
           <div className="shop-tabs">
             {SHOP_TABS.map((t, i) => (

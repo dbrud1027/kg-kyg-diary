@@ -24,7 +24,7 @@ export const LABOR_OPTIONS: LaborOption[] = [
 ];
 
 export const MOOD_OPTIONS: MoodOption[] = [
-  { value: 'brave', label: '씩씩함', sound: '우라!' },
+  { value: 'brave', label: '씩씩함', sound: '웅!' },
   { value: 'teary', label: '눈물 그렁그렁', sound: '으앙…', bonusLabel: '눈물 위로금', bonus: 700 },
   { value: 'blank', label: '영혼 가출', sound: '멍…', bonusLabel: '영혼 회수 수당', bonus: 400 },
   { value: 'happy', label: '행복함', sound: '하아~' },

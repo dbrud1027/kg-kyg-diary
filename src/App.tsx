@@ -146,7 +146,7 @@ export default function App() {
 
   const startWrite = (dateKey: string) => {
     if (entries.filter((e) => e.dateKey === dateKey).length >= MAX_PER_DAY) {
-      toast(`하루에 ${MAX_PER_DAY}개까지 쓸 수 있어요`);
+      toast('오늘은 더 이상 일기를 쓸 수 없어요!');
       return;
     }
     setBookAt(null);
@@ -263,7 +263,7 @@ export default function App() {
             openBook(entry);
           }}
         />
-        <AutoReturn seconds={5} paused={redrawing} onDone={close} />
+        <AutoReturn seconds={10} paused={redrawing} onDone={close} />
       </div>
     );
   } else {

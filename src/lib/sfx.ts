@@ -2,7 +2,7 @@
  * 효과음 — 오디오 파일 없이 Web Audio 로 그때그때 합성한다.
  * 브라우저 정책상 첫 터치/클릭 이후에만 소리가 난다.
  */
-export type Sfx = 'tap' | 'back' | 'boing' | 'coin' | 'nope' | 'lever' | 'tick' | 'stop' | 'win';
+export type Sfx = 'tap' | 'back' | 'boing' | 'coin' | 'nope' | 'lever' | 'tick' | 'stop' | 'win' | 'pop';
 
 let ctx: AudioContext | null = null;
 let enabled = true;
@@ -101,6 +101,10 @@ export function play(kind: Sfx) {
     case 'tick': // 작은 '똑'
       tone(a, t, { f0: 1900 * w, f1: 1300 * w, dur: 0.035, vol: 0.05, attack: 0.002 });
       break;
+    case 'pop': // 주인공 등장 '뿅!'
+      blip(a, t, 420, 1900, 0.18, 0.17);
+      blip(a, t + 0.1, 1600, 2600, 0.1, 0.06);
+      break;
     case 'stop': // 릴이 멈추는 '뽁'
       blip(a, t, 620 * w, 1350 * w, 0.07, 0.15);
       break;
@@ -137,7 +141,7 @@ export const setBgmEnabled = (on: boolean) => {
 export function installBgm(src = '/audio/bgm.mp3') {
   const el = new Audio(src);
   el.loop = true;
-  el.volume = 0.3;
+  el.volume = 0.2;
   el.preload = 'auto';
   el.onerror = () => {
     bgm = null;

@@ -183,7 +183,7 @@ export function WriteScreen({ initial, initialCharacter, onCancel, onSubmit }: P
         )}
       </div>
 
-      {(step === 2 || step === 4 || (step === 1 && labor) || (step === 3 && mood)) && (
+      {(step === 2 || step === 4) && (
         <div className="write-next">
           {step < 4 ? (
             <CButton color={C.pink} onClick={next} disabled={!canNext} seed={2}>

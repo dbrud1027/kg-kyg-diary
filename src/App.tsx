@@ -235,11 +235,11 @@ export default function App() {
     body = (
       <div className="screen no-nav result">
         <div className="sheet-top">
+          <span className="round-btn-space" />
+          <span className="sheet-title">완성!</span>
           <RoundButton onClick={close} aria-label="닫기">
             ✕
           </RoundButton>
-          <span className="sheet-title">완성!</span>
-          <span className="round-btn-space" />
         </div>
         <DiaryViewer
           entry={entry}
@@ -255,6 +255,7 @@ export default function App() {
             openBook(entry);
           }}
         />
+        <AutoReturn seconds={5} paused={redrawing} onDone={close} />
       </div>
     );
   } else {
@@ -323,5 +324,26 @@ export default function App() {
         </Crayon>
       )}
     </div>
+  );
+}
+
+/** 완성 화면: n초 뒤 첫 화면(달력)으로 돌아간다. 그림을 다시 그리는 동안은 멈춘다 */
+function AutoReturn({ seconds, paused, onDone }: { seconds: number; paused: boolean; onDone: () => void }) {
+  const [left, setLeft] = useState(seconds);
+  const done = useRef(onDone);
+  done.current = onDone;
+  useEffect(() => {
+    if (paused) return;
+    if (left <= 0) {
+      done.current();
+      return;
+    }
+    const t = window.setTimeout(() => setLeft((n) => n - 1), 1000);
+    return () => window.clearTimeout(t);
+  }, [left, paused]);
+  return (
+    <p className="auto-return" aria-live="polite">
+      <b>{Math.max(0, left)}</b>초 뒤 첫 화면으로 돌아가요…
+    </p>
   );
 }

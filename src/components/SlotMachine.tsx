@@ -4,9 +4,10 @@ import type { CharacterId } from '../types';
 import { CHARACTERS } from '../data/characters';
 import { C, CButton } from './ui';
 
-/** 릴 창 한 칸 높이(px) — 아래 WIN.h 와 같아야 한다 */
-const FACE_H = 86;
+/** 릴 띠에서 얼굴 하나가 차지하는 높이(px) — CSS .reel-face 높이와 같아야 한다 */
+const FACE_H = 60;
 const IDS = CHARACTERS.map((c) => c.id);
+const N = IDS.length;
 /** 릴이 멈추는 시간 (왼쪽부터 차례로) */
 const STOP_MS = [1300, 1800, 2300];
 
@@ -14,8 +15,15 @@ const STOP_MS = [1300, 1800, 2300];
 const BROWN = '#6b4226';
 const WOOD = '#8b5a3c';
 const CREAM = '#fde9a8';
-/** 릴 창 3개 */
-const WIN = { y: 122, w: 64, h: FACE_H, xs: [62, 138, 214] };
+/** 릴 창 3개 — 나무 틀(x 50~276, y 110~220) 정가운데. 창이 얼굴보다 커서 위/아래 얼굴이 살짝 보인다 */
+const WIN = { y: 117, w: 64, h: 96, xs: [57, 131, 205] };
+/** 띠의 j번째 얼굴이 창 가운데 오게 하는 이동값 */
+const offsetOf = (j: number) => (WIN.h - FACE_H) / 2 - j * FACE_H;
+/** cur 를 가운데(1번)에 두고 위아래로 이웃 얼굴을 붙인 띠. steps 칸 더 돈 뒤 멈출 자리까지 이어진다 */
+const stripFrom = (cur: CharacterId, steps = 0) => {
+  const c = IDS.indexOf(cur);
+  return Array.from({ length: steps + 3 }, (_, j) => IDS[(((c - 1 + j) % N) + N) % N]);
+};
 const BTN_XS = [118, 170, 222];
 /** 레버 받침(회전축) */
 const PIVOT = { x: 309, y: 214 };
@@ -62,6 +70,27 @@ function Paths({ list }: { list: P[] }) {
   );
 }
 
+/** 구름 간판의 얼굴 — 실눈, 콧구멍, 웃는 입, 양옆의 작은 손 */
+function CloudFace() {
+  const ink = '#2f2219';
+  return (
+    <g className="cloud-face" fill="none" stroke={ink} strokeWidth={3.2} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M139,52 L146,49" />
+      <path d="M182,48 Q187,48 190,51" />
+      <ellipse cx={164} cy={61} rx={3.2} ry={3.6} strokeWidth={2.6} />
+      <path d="M148,69 Q164,80 181,68" />
+      <g className="cloud-hand l">
+        <path d="M95,77 Q90,70 97,66 Q99,61 104,63 Q107,59 111,62 Q116,61 116,66 Q120,70 116,75 Q108,81 95,77 Z" fill="#fffdf6" />
+        <path d="M101,66 L102,70 M106,64 L107,68 M111,64 L111,68" strokeWidth={2.2} />
+      </g>
+      <g className="cloud-hand r">
+        <path d="M233,75 Q238,68 231,64 Q229,59 224,61 Q221,57 217,60 Q212,59 212,64 Q208,68 212,73 Q220,79 233,75 Z" fill="#fffdf6" />
+        <path d="M227,64 L226,68 M222,62 L221,66 M217,62 L217,66" strokeWidth={2.2} />
+      </g>
+    </g>
+  );
+}
+
 function Face({ id }: { id: CharacterId }) {
   return (
     <span className="reel-face">
@@ -75,8 +104,8 @@ function Face({ id }: { id: CharacterId }) {
  * 셋 다 같은 친구에 멈추면 그 친구가 오늘 일기의 주인공이 된다.
  */
 export function SlotMachine({ value, onResult, onNext }: Props) {
-  const [strips, setStrips] = useState<CharacterId[][]>(() => (value ? [[value], [value], [value]] : [['shiro'], ['hachi'], ['usa']]));
-  const [offsets, setOffsets] = useState([0, 0, 0]);
+  const [strips, setStrips] = useState<CharacterId[][]>(() => (value ? [value, value, value] : IDS).map((id) => stripFrom(id)));
+  const [offsets, setOffsets] = useState(() => [1, 1, 1].map(offsetOf));
   const [animate, setAnimate] = useState(false);
   const [spinning, setSpinning] = useState(false);
   const [pulled, setPulled] = useState(false);
@@ -94,6 +123,7 @@ export function SlotMachine({ value, onResult, onNext }: Props) {
       mount: crayon(rr(294, PIVOT.y - 22, 22, 44, 7), WOOD, 8, 2.5),
       shell: crayon(rr(32, 92, 262, 266, 30), CREAM, 11, 3.4),
       frame: crayon(rr(50, 110, 226, 110, 16), WOOD, 13, 3),
+      bezels: WIN.xs.map((x, i) => crayon(rr(x - 4, WIN.y - 4, WIN.w + 8, WIN.h + 8, 14), CREAM, 40 + i, 2.4, false)),
       plate: crayon(rr(238, 274, 36, 46, 8), '#f6d77e', 15, 2.4, false),
       slit: crayon(rr(253, 282, 6, 30, 3), BROWN, 16, 1.5, false),
       mouth: crayon(rr(104, 300, 116, 36, 12), '#5a3720', 17, 2.8, false),
@@ -110,23 +140,22 @@ export function SlotMachine({ value, onResult, onNext }: Props) {
     setPulled(true);
     timers.current.push(window.setTimeout(() => setPulled(false), 480));
     const target = IDS[Math.floor(Math.random() * IDS.length)];
-    // 지금 보이는 얼굴에서 시작해 여러 바퀴 돈 뒤 target 에서 멈추는 띠
+    // 지금 보이는 얼굴(띠의 끝에서 두 번째)에서 시작해 여러 바퀴 돈 뒤 target 에서 멈추는 띠
     const next = strips.map((strip, r) => {
-      const start = strip[strip.length - 1];
-      const len = 14 + r * 5;
-      const s0 = IDS.indexOf(start);
-      return [...Array.from({ length: len }, (_, i) => IDS[(s0 + i) % IDS.length]), target];
+      const cur = strip[strip.length - 2];
+      const steps = N * (5 + r * 2) + ((IDS.indexOf(target) - IDS.indexOf(cur) + N) % N);
+      return stripFrom(cur, steps);
     });
     setSpinning(true);
     setStopped(0);
     setAnimate(false);
     setStrips(next);
-    setOffsets([0, 0, 0]);
+    setOffsets([1, 1, 1].map(offsetOf));
     // 다음 프레임에 이동을 시작해야 transition 이 걸린다
     requestAnimationFrame(() =>
       requestAnimationFrame(() => {
         setAnimate(true);
-        setOffsets(next.map((s) => -(s.length - 1) * FACE_H));
+        setOffsets(next.map((s) => offsetOf(s.length - 2)));
       }),
     );
     STOP_MS.forEach((ms, r) => {
@@ -154,9 +183,9 @@ export function SlotMachine({ value, onResult, onNext }: Props) {
           <Paths list={body.mount} />
           <Paths list={body.shell} />
           <Paths list={body.frame} />
-          {/* 릴 창 바탕 */}
-          {WIN.xs.map((x) => (
-            <rect key={x} x={x} y={WIN.y} width={WIN.w} height={WIN.h} rx={9} fill="#fffdf6" />
+          {/* 릴 창 테두리 */}
+          {body.bezels.map((b, i) => (
+            <Paths key={i} list={b} />
           ))}
           {/* 꼬마 전구 */}
           {[78, 124, 170, 216, 262].map((x, i) => (
@@ -180,9 +209,7 @@ export function SlotMachine({ value, onResult, onNext }: Props) {
           <Paths list={body.lip} />
           {/* 구름 간판 */}
           <Paths list={body.cloud} />
-          <text x={164} y={70} textAnchor="middle" className="slot-sign">
-            {done && winner ? `${winner.name}!` : '오늘의 주인공'}
-          </text>
+          <CloudFace />
           <path d="M70,40 l3,7 7,1 -5,5 1,7 -6,-3 -6,3 1,-7 -5,-5 7,-1z" fill="#f7cf63" stroke={BROWN} strokeWidth={1.4} strokeLinejoin="round" />
           <path d="M252,38 l2.4,5.5 6,.8 -4.4,4 1,6 -5,-2.8 -5,2.8 1,-6 -4.4,-4 6,-.8z" fill="#f6a2b5" stroke={BROWN} strokeWidth={1.3} strokeLinejoin="round" />
           {/* 레버 */}

@@ -37,15 +37,6 @@ export const SHOP_ITEMS: ShopItem[] = [
   { id: 'paper-gingham', kind: 'paper', name: '깅엄 체크', price: 1500, value: 'gingham' },
   { id: 'paper-hearts', kind: 'paper', name: '하트', price: 1500, value: 'hearts' },
 
-  { id: 'st-star', kind: 'sticker', name: '별', price: 500, value: 'st-star' },
-  { id: 'st-flower', kind: 'sticker', name: '꽃', price: 500, value: 'st-flower' },
-  { id: 'st-heart', kind: 'sticker', name: '하트', price: 500, value: 'st-heart' },
-  { id: 'st-onigiri', kind: 'sticker', name: '주먹밥', price: 700, value: 'st-onigiri' },
-  { id: 'st-pudding', kind: 'sticker', name: '푸딩', price: 700, value: 'st-pudding' },
-  { id: 'st-teacup', kind: 'sticker', name: '찻잔', price: 700, value: 'st-teacup' },
-  { id: 'st-umbrella', kind: 'sticker', name: '우산', price: 700, value: 'st-umbrella' },
-  { id: 'st-rainbow', kind: 'sticker', name: '무지개', price: 900, value: 'weather-rainbow' },
-  { id: 'st-sunny', kind: 'sticker', name: '해님', price: 900, value: 'weather-sunny' },
   { id: 'st-shiro-1', kind: 'sticker', name: '신난 치이카와', price: 1500, value: '/images/stickers/shiro-1.png' },
   { id: 'st-shiro-2', kind: 'sticker', name: '안녕 치이카와', price: 1500, value: '/images/stickers/shiro-2.png' },
   { id: 'st-shiro-3', kind: 'sticker', name: '울먹 치이카와', price: 1500, value: '/images/stickers/shiro-3.png' },
@@ -55,6 +46,15 @@ export const SHOP_ITEMS: ShopItem[] = [
   { id: 'st-usa-1', kind: 'sticker', name: '총총 우사기', price: 1500, value: '/images/stickers/usa-1.png' },
   { id: 'st-usa-2', kind: 'sticker', name: '꿀벌 우사기', price: 1500, value: '/images/stickers/usa-2.png' },
   { id: 'st-usa-3', kind: 'sticker', name: '엎드린 우사기', price: 1500, value: '/images/stickers/usa-3.png' },
+  { id: 'st-star', kind: 'sticker', name: '별', price: 500, value: 'st-star' },
+  { id: 'st-flower', kind: 'sticker', name: '꽃', price: 500, value: 'st-flower' },
+  { id: 'st-heart', kind: 'sticker', name: '하트', price: 500, value: 'st-heart' },
+  { id: 'st-onigiri', kind: 'sticker', name: '주먹밥', price: 700, value: 'st-onigiri' },
+  { id: 'st-pudding', kind: 'sticker', name: '푸딩', price: 700, value: 'st-pudding' },
+  { id: 'st-teacup', kind: 'sticker', name: '찻잔', price: 700, value: 'st-teacup' },
+  { id: 'st-umbrella', kind: 'sticker', name: '우산', price: 700, value: 'st-umbrella' },
+  { id: 'st-rainbow', kind: 'sticker', name: '무지개', price: 900, value: 'weather-rainbow' },
+  { id: 'st-sunny', kind: 'sticker', name: '해님', price: 900, value: 'weather-sunny' },
 ];
 
 /** 달력에 동시에 붙일 수 있는 스티커 수 */

@@ -102,11 +102,16 @@ export function DiaryViewer({ entry, fresh, warning, redrawing, onRedraw, onRewr
         <IconAction art="save" label={busy === 'save' ? '저장 중' : '저장'} onClick={save} disabled={!!busy || redrawing} />
         <IconAction art="share" label="공유" onClick={share} disabled={!!busy || redrawing} color={C.blue} />
         {onViewAll ? (
-          <IconAction art="nav-book" label="전체 일기" onClick={onViewAll} disabled={!!busy} color={C.yellow} />
+          <>
+            <IconAction art="eraser" label="다시 쓰기" onClick={onRewrite} disabled={redrawing} color={C.pink} />
+            <IconAction art="nav-book" label="전체 일기" onClick={onViewAll} disabled={!!busy} color={C.yellow} />
+          </>
         ) : (
-          <IconAction art="crayon" label={redrawing ? '그리는 중' : '다시 그리기'} onClick={onRedraw} disabled={!!busy || redrawing} color={C.green} />
+          <>
+            <IconAction art="crayon" label={redrawing ? '그리는 중' : '다시 그리기'} onClick={onRedraw} disabled={!!busy || redrawing} color={C.green} />
+            <IconAction art="eraser" label="다시 쓰기" onClick={onRewrite} disabled={redrawing} color={C.pink} />
+          </>
         )}
-        <IconAction art="eraser" label="다시 쓰기" onClick={onRewrite} disabled={redrawing} color={C.pink} />
       </div>
 
       {onDelete && (

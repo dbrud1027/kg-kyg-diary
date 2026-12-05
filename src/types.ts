@@ -57,4 +57,8 @@ export interface AppSettings {
   sound: boolean;
   /** 배경음악 */
   bgm: boolean;
+  /** 배경음악 크기 0~1 */
+  bgmVolume: number;
+  /** 효과음 크기 0~1 */
+  sfxVolume: number;
 }

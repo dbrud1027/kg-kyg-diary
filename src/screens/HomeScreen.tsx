@@ -108,7 +108,18 @@ export function HomeScreen({ entries, balance, decor, intro, selected, onSelect,
 
       <div className="home-main">
         <div className="cal-wrap pop" style={pop(2)}>
-          {!preview && <p className="cal-tagline">"오늘의 일을 기록하자!"</p>}
+          {!preview && (
+            <div className="sel-info cal-date">
+              <span className="sel-date">
+                {sel.getMonth() + 1}월 {sel.getDate()}일 <small>{weekdayOf(selected)}요일</small>
+              </span>
+              <span className="sel-count" aria-label={`일기 ${count}/${MAX_PER_DAY}`}>
+                {Array.from({ length: MAX_PER_DAY }, (_, i) => (
+                  <i key={i} className={i < count ? 'on' : ''} />
+                ))}
+              </span>
+            </div>
+          )}
           <img className="cal-friends" src="/images/group-friends.png" alt="" aria-hidden draggable={false} />
           <Crayon className={`cal-card ${cells.length > 35 ? 'six' : ''}`} fill={decor.calendarColor} hatch={false} radius={22} seed={9}>
             <div className="cal-head">
@@ -161,17 +172,6 @@ export function HomeScreen({ entries, balance, decor, intro, selected, onSelect,
               </span>
             </span>
           ))}
-        </div>
-
-        <div className="sel-info pop" style={pop(3)}>
-          <span className="sel-date">
-            {sel.getMonth() + 1}월 {sel.getDate()}일 <small>{weekdayOf(selected)}요일</small>
-          </span>
-          <span className="sel-count" aria-label={`일기 ${count}/${MAX_PER_DAY}`}>
-            {Array.from({ length: MAX_PER_DAY }, (_, i) => (
-              <i key={i} className={i < count ? 'on' : ''} />
-            ))}
-          </span>
         </div>
 
         <div className="home-actions">

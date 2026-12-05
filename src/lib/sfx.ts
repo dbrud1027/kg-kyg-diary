@@ -5,7 +5,25 @@
 export type Sfx = 'tap' | 'back' | 'boing' | 'coin' | 'nope' | 'lever' | 'tick' | 'stop' | 'win' | 'pop';
 
 let ctx: AudioContext | null = null;
+let master: GainNode | null = null;
 let enabled = true;
+/** 효과음 크기 (0~1) */
+let sfxVol = 0.8;
+
+export const setSfxVolume = (v: number) => {
+  sfxVol = Math.max(0, Math.min(1, v));
+  if (master && ctx) master.gain.setValueAtTime(sfxVol, ctx.currentTime);
+};
+
+/** 모든 효과음이 지나가는 출구 (여기서 크기를 조절) */
+function out(a: AudioContext) {
+  if (!master) {
+    master = a.createGain();
+    master.gain.value = sfxVol;
+    master.connect(a.destination);
+  }
+  return master;
+}
 
 export const setSfxEnabled = (on: boolean) => {
   enabled = on;
@@ -32,7 +50,7 @@ function tone(a: AudioContext, t: number, o: { type?: OscillatorType; f0: number
   g.gain.setValueAtTime(0.0001, t);
   g.gain.exponentialRampToValueAtTime(v, t + (o.attack ?? 0.008));
   g.gain.exponentialRampToValueAtTime(0.0001, t + o.dur);
-  osc.connect(g).connect(a.destination);
+  osc.connect(g).connect(out(a));
   osc.start(t);
   osc.stop(t + o.dur + 0.02);
 }
@@ -60,7 +78,7 @@ function wobble(a: AudioContext, t: number, o: { pts: [number, number][]; lfo: [
   g.gain.setValueAtTime(0.0001, t);
   g.gain.exponentialRampToValueAtTime(o.vol, t + 0.01);
   g.gain.exponentialRampToValueAtTime(0.0001, t + o.dur);
-  osc.connect(g).connect(a.destination);
+  osc.connect(g).connect(out(a));
   osc.start(t);
   lfo.start(t);
   osc.stop(t + o.dur + 0.02);
@@ -68,7 +86,7 @@ function wobble(a: AudioContext, t: number, o: { pts: [number, number][]; lfo: [
 }
 
 export function play(kind: Sfx) {
-  if (!enabled) return;
+  if (!enabled || sfxVol <= 0) return;
   const a = audio();
   if (!a) return;
   const t = a.currentTime + 0.005;
@@ -121,6 +139,13 @@ export function play(kind: Sfx) {
 /* ---------- 배경음악 ---------- */
 let bgm: HTMLAudioElement | null = null;
 let bgmOn = true;
+/** 배경음악 크기 (0~1) */
+let bgmVol = 0.2;
+
+export const setBgmVolume = (v: number) => {
+  bgmVol = Math.max(0, Math.min(1, v));
+  if (bgm) bgm.volume = bgmVol;
+};
 let unlocked = false;
 
 function syncBgm() {
@@ -141,7 +166,7 @@ export const setBgmEnabled = (on: boolean) => {
 export function installBgm(src = '/audio/bgm.mp3') {
   const el = new Audio(src);
   el.loop = true;
-  el.volume = 0.2;
+  el.volume = bgmVol;
   el.preload = 'auto';
   el.onerror = () => {
     bgm = null;

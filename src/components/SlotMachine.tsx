@@ -16,6 +16,8 @@ const REVEAL_IMG: Record<CharacterId, string> = {
 };
 /** 마지막 릴이 멈추고 나서 친구가 등장하기까지 */
 const REVEAL_MS = 900;
+/** 등장 연출(뿅 애니메이션) 길이 — 끝나면 '오늘의 주인공은…' 과 [일기 쓰기] 를 띄운다 */
+const POP_MS = 650;
 const N = IDS.length;
 /** 릴이 멈추는 시간 (왼쪽부터 차례로) */
 const STOP_MS = [1300, 1800, 2300];
@@ -121,6 +123,8 @@ export function SlotMachine({ value, onResult, onNext }: Props) {
   const [stopped, setStopped] = useState<number>(value ? 3 : 0);
   /** 기계를 치우고 주인공 그림을 보여 줄지 */
   const [reveal, setReveal] = useState(!!value);
+  /** 등장 연출까지 끝났는지 */
+  const [ready, setReady] = useState(!!value);
   const timers = useRef<number[]>([]);
 
   useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), []);
@@ -189,6 +193,7 @@ export function SlotMachine({ value, onResult, onNext }: Props) {
                 play('pop');
               }, REVEAL_MS),
             );
+            timers.current.push(window.setTimeout(() => setReady(true), REVEAL_MS + POP_MS));
           }
         }, ms),
       );
@@ -196,6 +201,8 @@ export function SlotMachine({ value, onResult, onNext }: Props) {
   };
 
   const done = stopped === 3 && !spinning && value;
+  /** 결과 문구·버튼은 친구가 다 등장한 다음에 */
+  const shown = done && ready;
   const winner = CHARACTERS.find((c) => c.id === value);
 
   return (
@@ -270,21 +277,21 @@ export function SlotMachine({ value, onResult, onNext }: Props) {
       </div>
       )}
 
-      <p className={`slot-result ${done ? 'show' : ''}`} aria-live="polite">
-        {done && winner ? (
+      <p className={`slot-result ${shown ? 'show' : ''}`} aria-live="polite">
+        {shown && winner ? (
           <>
             오늘의 주인공은 <b>{winner.name}</b>!
           </>
-        ) : spinning ? (
+        ) : spinning || done ? (
           '두근두근…'
         ) : (
           '레버를 당기거나 뽑기를 눌러요'
         )}
       </p>
 
-      <div className="slot-actions">
-        {done ? (
-          <CButton color={C.pink} className="cta" onClick={onNext} seed={79}>
+      <div className={`slot-actions ${done && !shown ? 'wait' : ''}`}>
+        {shown ? (
+          <CButton color={C.pink} className="cta appear" onClick={onNext} seed={79}>
             일기 쓰기
           </CButton>
         ) : (

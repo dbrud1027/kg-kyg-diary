@@ -8,7 +8,7 @@ import { todayKey, formatShortDate } from './lib/date';
 import { THEMES } from './data/themes';
 import { BottomNav, type Tab } from './components/BottomNav';
 import { SettingsModal } from './components/SettingsModal';
-import { installBgm, installClickSfx, setBgmEnabled, setSfxEnabled } from './lib/sfx';
+import { installBgm, installClickSfx, setBgmEnabled, setBgmVolume, setSfxEnabled, setSfxVolume } from './lib/sfx';
 import { DiaryViewer } from './components/DiaryViewer';
 import { DiaryBook } from './components/DiaryBook';
 import { Crayon, CrayonDefs } from './components/Crayon';
@@ -41,6 +41,8 @@ export default function App() {
   /* 배경음악: 반복 재생, 설정에서 끌 수 있음 */
   useEffect(() => installBgm(), []);
   useEffect(() => setBgmEnabled(settings.bgm), [settings.bgm]);
+  useEffect(() => setBgmVolume(settings.bgmVolume), [settings.bgmVolume]);
+  useEffect(() => setSfxVolume(settings.sfxVolume), [settings.sfxVolume]);
   const [entries, setEntries] = useState<DiaryEntry[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [tab, setTab] = useState<Tab>('home');

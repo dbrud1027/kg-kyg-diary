@@ -3,6 +3,7 @@ import rough from 'roughjs';
 import type { CharacterId } from '../types';
 import { CHARACTERS } from '../data/characters';
 import { C, CButton } from './ui';
+import { play } from '../lib/sfx';
 
 /** 릴 띠에서 얼굴 하나가 차지하는 높이(px) — CSS .reel-face 높이와 같아야 한다 */
 const FACE_H = 60;
@@ -158,13 +159,20 @@ export function SlotMachine({ value, onResult, onNext }: Props) {
         setOffsets(next.map((s) => offsetOf(s.length - 2)));
       }),
     );
+    // 도는 동안 '딱딱' — 멈출 때가 가까울수록 느려진다
+    const end = STOP_MS[STOP_MS.length - 1];
+    for (let at = 60, gap = 55; at < end - 120; at += gap, gap = Math.min(150, gap * 1.06)) {
+      timers.current.push(window.setTimeout(() => play('tick'), at));
+    }
     STOP_MS.forEach((ms, r) => {
       timers.current.push(
         window.setTimeout(() => {
           setStopped(r + 1);
+          play('stop');
           if (r === STOP_MS.length - 1) {
             setSpinning(false);
             onResult(target);
+            timers.current.push(window.setTimeout(() => play('win'), 180));
           }
         }, ms),
       );
@@ -237,7 +245,7 @@ export function SlotMachine({ value, onResult, onNext }: Props) {
           </div>
         ))}
 
-        <button className="slot-lever-hit" onClick={spin} disabled={spinning} aria-label="레버 당기기" />
+        <button className="slot-lever-hit" data-sfx="lever" onClick={spin} disabled={spinning} aria-label="레버 당기기" />
       </div>
 
       <p className={`slot-result ${done ? 'show' : ''}`} aria-live="polite">
@@ -258,7 +266,7 @@ export function SlotMachine({ value, onResult, onNext }: Props) {
             이 친구로 일기 쓰기
           </CButton>
         ) : (
-          <CButton color={C.yellow} className="cta" onClick={spin} disabled={spinning} seed={80}>
+          <CButton color={C.yellow} className="cta" data-sfx="lever" onClick={spin} disabled={spinning} seed={80}>
             {spinning ? '돌아가는 중…' : '뽑기!'}
           </CButton>
         )}

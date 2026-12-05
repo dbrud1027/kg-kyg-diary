@@ -59,6 +59,18 @@ export function SettingsModal({ settings, storageKind, onSave, onClose, onClearD
           />
         </div>
 
+        <div className="field">
+          <label>효과음</label>
+          <Seg
+            value={draft.sound ? 'on' : 'off'}
+            options={[
+              { v: 'on', label: '켜기' },
+              { v: 'off', label: '끄기' },
+            ]}
+            onPick={(v) => set('sound', v === 'on')}
+          />
+        </div>
+
         <CButton color={C.pink} className="block" type="button" onClick={() => onSave(draft)}>
           저장
         </CButton>

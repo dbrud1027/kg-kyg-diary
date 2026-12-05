@@ -155,7 +155,7 @@ export function HomeScreen({ entries, balance, decor, intro, selected, onSelect,
           </Crayon>
           {decor.stickers.map((s, i) => (
             <span key={s} className="cal-sticker" style={STICKER_SLOTS[i]}>
-              <span className="sticker-boing" onClick={boing} aria-hidden>
+              <span className="sticker-boing" data-sfx="boing" onClick={boing} aria-hidden>
                 <DecoSticker value={s} size={s.startsWith('/') ? 58 : 50} />
               </span>
             </span>

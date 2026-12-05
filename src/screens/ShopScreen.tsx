@@ -221,6 +221,7 @@ export function ShopScreen({ entries, selected, shop, balance, onCheckout }: Pro
                       as="button"
                       shape="pill"
                       className={`shop-tag shop-buy-tag ${item.price > balance ? 'poor' : ''}`}
+                      data-sfx={item.price > balance ? 'nope' : 'coin'}
                       fill={item.price > balance ? '#eee6dc' : C.pink}
                       strokeWidth={1.5}
                       seed={160 + i}
